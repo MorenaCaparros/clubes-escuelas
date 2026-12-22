@@ -12,7 +12,10 @@ if _env.exists():
     for linea in _env.read_text().splitlines():
         if "=" in linea and not linea.startswith("#"):
             clave, valor = linea.split("=", 1)
-            os.environ.setdefault(clave.strip(), valor.strip())
+            valor = valor.strip()
+            if len(valor) > 1 and valor[0] == valor[-1] and valor[0] in "'\"":
+                valor = valor[1:-1]  # comillas: para valores con caracteres especiales
+            os.environ.setdefault(clave.strip(), valor)
 
 DEBUG = os.environ.get("PLAT_DEBUG") == "1"
 SECRET_KEY = os.environ.get("PLAT_SECRET_KEY")
