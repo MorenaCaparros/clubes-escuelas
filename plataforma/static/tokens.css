@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Sistema de diseño (estética "B+C", tomada de Foja). Ver docs/diseno.md.
+   Sistema de diseño de Patio (azul y amarillo). Ver docs/diseno.md.
    Regla: los componentes usan SOLO estas variables. Ningún color, tamaño de
    letra, radio ni sombra se escribe fijo más abajo.
    ========================================================================== */
@@ -7,41 +7,42 @@
   color-scheme: light;
 
   /* Paleta base (no usar directo en componentes: usar los roles de abajo). */
-  --bordo-700: #5a2244; --bordo-600: #722f57; --bordo-500: #7a2d5c; --bordo-300: #e29bc2;
-  --tinta-900: #1d1424; --tinta-700: #3a2c44; --gris-500: #6c6176; --gris-300: #b7a9c2;
-  --lila-50: #f4f1f6; --blanco: #fff;
-  --rosa-100: #f6d9e8; --lila-100: #e9e1f7; --menta-100: #d9f0e4; --ambar-100: #fbe7c6;
+  --patio-900: #0a2a3f; --patio-800: #0b3a57; --patio-700: #0e4f75; --patio-600: #1b6a98; --patio-300: #9cc6dd;
+  --tinta-900: #0a2a3f; --tinta-700: #1f4560; --gris-500: #4a6272; --gris-300: #b9d2e0;
+  --celeste-50: #f2f7f9; --blanco: #fff;
+  --coral-100: #ffe3d6; --celeste-100: #dcebf4; --menta-100: #d9f0e4; --ambar-100: #ffefc2;
+  --amarillo-400: #ffd166;
   --rojo-600: #c13838; --rojo-100: #fde4e4; --verde-700: #2f7d5a; --verde-100: #e1f3e9;
   --ambar-700: #8a5300; --ambar-900: #5c3a00; --azul-600: #4f6d8f; --azul-100: #e8eef7;
   --teal-700: #1d7a73; --teal-100: #e3f3f1;
 
   /* Roles: superficies y texto. */
-  --fondo: var(--lila-50);            /* detrás de todo */
+  --fondo: var(--celeste-50);            /* detrás de todo */
   --papel: var(--blanco);             /* tarjetas, listas, diálogos */
-  --hundido: var(--lila-50);          /* dentro de una tarjeta: tira de días, elegido */
-  --subfondo: #ebe5f0;                /* zonas sobre el fondo: columnas, lugar del resultado */
+  --hundido: #e8f0f4;          /* dentro de una tarjeta: tira de días, elegido */
+  --subfondo: #e1ebf0;                /* zonas sobre el fondo: columnas, lugar del resultado */
   --texto: var(--tinta-900);
   --suave: var(--gris-500);           /* texto secundario (contraste AA sobre papel y fondo) */
-  --borde: #e7e1ec;
-  --campo: var(--blanco); --borde-campo: #cbc2d3;
+  --borde: #d9e4ea;
+  --campo: var(--blanco); --borde-campo: #8fa6b4;
 
   /* Marca. */
-  --marca: #1f4f8a; /* la cambia cada institución */
+  --marca: var(--patio-700); /* la cambia cada institución */
   --principal: var(--marca); --sobre-principal: var(--blanco);
   --principal-suave: color-mix(in srgb, var(--marca) 9%, var(--blanco)); --acento: color-mix(in srgb, var(--marca) 22%, var(--blanco));
-  --marca-desde: var(--bordo-700); --marca-hasta: #84396a; --marca-brillo: #9a4a7a;
+  --marca-desde: var(--patio-800); --marca-hasta: var(--patio-700); --marca-brillo: var(--patio-600);
   --sobre-marca: var(--blanco);
   --sobre-marca-suave: color-mix(in srgb, var(--sobre-marca) 78%, transparent);
   --sobre-marca-tenue: color-mix(in srgb, var(--sobre-marca) 14%, transparent);
   --regla-marca: color-mix(in srgb, var(--sobre-marca) 7%, transparent);
 
   /* Barra lateral (oscura en los dos modos). */
-  --riel-fondo: var(--tinta-900); --riel-texto: var(--gris-300);
-  --riel-activo: var(--marca); --riel-sobre-activo: var(--blanco);
+  --riel-fondo: var(--patio-800); --riel-texto: var(--gris-300);
+  --riel-activo: var(--amarillo-400); --riel-sobre-activo: var(--blanco); --riel-texto-activo: var(--patio-900);
   --riel-hover: color-mix(in srgb, var(--blanco) 8%, transparent);
 
   /* Bloques del tablero (pastel). */
-  --bloque-rosa: var(--rosa-100); --bloque-lila: var(--lila-100);
+  --bloque-rosa: var(--coral-100); --bloque-lila: var(--celeste-100);
   --bloque-menta: var(--menta-100); --bloque-ambar: var(--ambar-100);
 
   /* Estados. */
@@ -50,7 +51,7 @@
   --exito: var(--principal); --exito-fondo: var(--principal-suave);
   --alerta: var(--ambar-700); --alerta-fondo: #fdf0d5; --alerta-texto: var(--ambar-900);
   --pendiente: #c9820a; --pendiente-fondo: #fffaf0;
-  --neutro-fondo: #ecebef; --inhabil-fondo: #efecf1;
+  --neutro-fondo: #e3ecf1; --inhabil-fondo: #e8eff3;
   /* Tipos de evento: punto y fondo. */
   --ev-vencimiento: var(--peligro); --ev-audiencia: var(--principal); --ev-tarea: var(--ok);
   --vencimiento-fondo: var(--rojo-100);
@@ -58,9 +59,9 @@
   --escrito: var(--teal-700); --tarea-fondo: var(--teal-100);
 
   /* Tipografía. */
-  --fuente: "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
+  --fuente: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --fuente-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
-  --fuente-titular: Georgia, "Times New Roman", serif;
+  --fuente-titular: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --t-2xs: .6875rem; --t-xs: .75rem; --t-sm: .8125rem; --t-md: .9375rem; --t-base: 1rem;
   --t-lg: 1.125rem; --t-xl: 1.375rem; --t-2xl: 1.625rem; --t-3xl: 2.25rem;
   --peso-normal: 400; --peso-medio: 500; --peso-fuerte: 600; --peso-negrita: 700;
@@ -75,7 +76,7 @@
   --r-xs: .3rem; --r-sm: .5rem; --r-md: .75rem; --r-lg: 1.25rem; --r-pildora: 999px;
 
   /* Sombras. */
-  --sombra-color: 40 20 50;
+  --sombra-color: 10 42 63;
   --sombra-1: 0 1px 2px rgb(var(--sombra-color) / .06);
   --sombra-2: 0 .5rem 1.5rem -.5rem rgb(var(--sombra-color) / .25);
   --sombra-3: 0 1.5rem 3rem -1rem rgb(var(--sombra-color) / .35);
@@ -92,16 +93,16 @@
 @media screen {
   :root[data-tema="oscuro"] {
     color-scheme: dark;
-    --fondo: #120e15; --papel: #1c1721; --hundido: #15111a; --subfondo: #18131d; --texto: #efe8f3; --suave: #b3a8bf;
-    --borde: #2f2836; --campo: #15111a; --borde-campo: #4d4357;
-    --principal: color-mix(in srgb, var(--marca) 45%, #fff); --sobre-principal: #120e15; --principal-suave: color-mix(in srgb, var(--marca) 28%, #1c1721); --acento: color-mix(in srgb, var(--marca) 45%, #1c1721);
-    --riel-fondo: #0b080d;
-    --bloque-rosa: #3a2230; --bloque-lila: #2a2440; --bloque-menta: #1b3127; --bloque-ambar: #3a2d16;
+    --fondo: #0b1a24; --papel: #12293a; --hundido: #0e2130; --subfondo: #0f2331; --texto: #eaf3f8; --suave: #a9c2d1;
+    --borde: #234257; --campo: #0e2130; --borde-campo: #4d7189;
+    --principal: color-mix(in srgb, var(--marca) 45%, #fff); --sobre-principal: #0b1a24; --principal-suave: color-mix(in srgb, var(--marca) 28%, #12293a); --acento: color-mix(in srgb, var(--marca) 45%, #12293a);
+    --riel-fondo: #071219;
+    --bloque-rosa: #3b2a26; --bloque-lila: #16344a; --bloque-menta: #1b3127; --bloque-ambar: #3a2f14;
     --peligro: #ff9d94; --peligro-fondo: #43211f; --vencido-fondo: #2c1b1d;
     --ok: #9fc9b6; --ok-fondo: #1f2a27;
     --alerta: #f2c470; --alerta-fondo: #3d2f12; --alerta-texto: #f6dca8;
     --pendiente: #e0a23c; --pendiente-fondo: #2a2316;
-    --neutro-fondo: #2a2631; --inhabil-fondo: #221d28;
+    --neutro-fondo: #1d3445; --inhabil-fondo: #172b3a;
     --archivo: #8fb0d6; --audiencia-fondo: #1d2836;
     --escrito: #6fcfc5; --tarea-fondo: #172e2b;
     --sombra-color: 0 0 0;

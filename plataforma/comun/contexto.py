@@ -1,3 +1,5 @@
+from django.conf import settings
+
 from instituciones.modulos import DE_PAGOS, MODULOS, SIN_PAGOS
 from notificaciones.models import Aviso
 
@@ -5,9 +7,10 @@ from notificaciones.models import Aviso
 def institucion(request):
     inst = getattr(request, "institucion", None)
     if inst is None:
-        return {}
+        return {"nombre_app": settings.NOMBRE_APP}
     ve_pagos = request.membresia.rol not in SIN_PAGOS
     return {
+        "nombre_app": settings.NOMBRE_APP,
         "institucion": inst,
         "ve_asistencia": "asistencia" in inst.modulos and request.membresia.rol != "administracion",
         "ve_turnos": "turnos" in inst.modulos,

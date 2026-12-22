@@ -127,9 +127,9 @@ if not DEBUG:
     if _render:
         CSRF_TRUSTED_ORIGINS.append(f"https://{_render}")
 
-# Nombre provisorio: es el que se ve al instalar la app en el celular.
-NOMBRE_APP = os.environ.get("PLAT_NOMBRE", "Escuelas y clubes")
-NOMBRE_CORTO = os.environ.get("PLAT_NOMBRE_CORTO", "Mi club")
+# El nombre que se ve al instalar la app en el celular.
+NOMBRE_APP = os.environ.get("PLAT_NOMBRE", "Patio")
+NOMBRE_CORTO = os.environ.get("PLAT_NOMBRE_CORTO", "Patio")
 
 # Transcripción de entrevistas en este servidor (ver requirements-transcripcion.txt).
 WHISPER_MODELO = os.environ.get("PLAT_WHISPER_MODELO", "small")

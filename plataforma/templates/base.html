@@ -7,7 +7,8 @@
   <script src="{% static 'js/tema.js' %}"></script>
   <link rel="manifest" href="{% url 'manifiesto' %}">
   <link rel="apple-touch-icon" href="{% static 'iconos/icon-192.png' %}">
-  <meta name="theme-color" content="#1d1424">
+  <meta name="theme-color" content="#0b3a57">
+  <link rel="icon" type="image/svg+xml" href="{% static 'iconos/patio.svg' %}">
   <link rel="stylesheet" href="{% static 'tokens.css' %}">
   <link rel="stylesheet" href="{% static 'estilos.css' %}">
   <script src="{% static 'js/voz.js' %}" defer></script>
@@ -18,6 +19,7 @@
   {% if institucion %}
   {% with seccion=request.resolver_match.url_name %}
   <nav class="riel" aria-label="Secciones">
+    <div class="marca-logo" aria-hidden="true"><svg class="ic-logo"><use href="{% static 'iconos.svg' %}#patio"></use></svg></div>
     <a class="riel-item" href="{% url 'inicio' %}"{% if seccion == 'inicio' %} aria-current="page"{% endif %}><svg class="ic" aria-hidden="true"><use href="{% static 'iconos.svg' %}#inicio"></use></svg><span>Inicio</span></a>
     {% if ve_cuotas %}<a class="riel-item" href="{% url 'cuotas' %}"{% if 'cuota' in seccion or seccion == 'revision' or 'actividad' in seccion or seccion == "reglas" or "promocion" in seccion %} aria-current="page"{% endif %}><svg class="ic" aria-hidden="true"><use href="{% static 'iconos.svg' %}#honorarios"></use></svg><span>Cuotas</span></a>{% endif %}
     {% if ve_asistencia %}<a class="riel-item" href="{% url 'asistencia' %}"{% if seccion == 'asistencia' or seccion == 'toma' or 'falta' in seccion %} aria-current="page"{% endif %}><svg class="ic" aria-hidden="true"><use href="{% static 'iconos.svg' %}#agenda"></use></svg><span>Asistencia</span></a>{% endif %}
@@ -51,6 +53,9 @@
     <main>
       {% if user.lectura_voz %}<p><button type="button" class="boton suave" id="escuchar" hidden>Escuchar esta pantalla</button> <span id="estado-voz" role="status"></span></p>{% endif %}
       {% for m in messages %}<p class="{% if m.tags == 'error' %}aviso{% else %}nota{% endif %}" role="status">{{ m }}</p>{% endfor %}
+      {% if not user.is_authenticated %}
+      <div class="presentacion"><svg class="ic-logo" aria-hidden="true"><use href="{% static 'iconos.svg' %}#patio"></use></svg><div><span class="marca-nombre">{{ nombre_app }}</span><small>Cuotas, asistencia y avisos de tu escuela o club.</small></div></div>
+      {% endif %}
       <div id="contenido">{% block contenido %}{% endblock %}</div>
     </main>
   </div>

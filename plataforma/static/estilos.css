@@ -3,6 +3,7 @@
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--fondo); color: var(--texto); font: var(--peso-normal) var(--t-md)/var(--interlineado) var(--fuente); -webkit-font-smoothing: antialiased; }
 a { color: var(--principal); }
+h1, .marca-nombre { font-family: var(--fuente-titular); }
 h1 { font-size: var(--t-2xl); font-weight: var(--peso-negrita); letter-spacing: var(--tracking-titulo); line-height: var(--interlineado-ajustado); margin: 0 0 var(--e-4); overflow-wrap: anywhere; }
 h2 { font-size: var(--t-xs); font-weight: var(--peso-negrita); text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin: 0 0 var(--e-3); }
 h2.alerta { color: var(--peligro); }
@@ -16,7 +17,7 @@ time, .mono { font-family: var(--fuente-mono); font-variant-numeric: tabular-num
 .riel { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: var(--e-1); padding: var(--e-4) var(--e-2); background: var(--riel-fondo); color: var(--riel-texto); z-index: 30; }
 .riel-item { display: flex; flex-direction: column; align-items: center; gap: var(--e-1); width: 100%; padding: var(--e-2) var(--e-1); border: 0; border-radius: var(--r-md); background: none; color: inherit; font: var(--peso-medio) var(--t-2xs) var(--fuente); cursor: pointer; }
 .riel-item:hover { background: var(--riel-hover); color: var(--riel-sobre-activo); }
-.riel-item[aria-current] { background: var(--riel-activo); color: var(--riel-sobre-activo); }
+.riel-item[aria-current] { background: var(--riel-activo); color: var(--riel-texto-activo); }
 .ic { width: 1.35rem; height: 1.35rem; flex: none; }
 
 .cima { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); min-height: var(--alto-cima); padding: var(--e-2) var(--e-8); }
@@ -125,3 +126,12 @@ fieldset.marca legend + * { clear: both; }
   .certificado small { color: #000; }
 }
 .formulario textarea { display: block; width: 100%; margin: var(--e-1) 0 var(--e-3); font: inherit; }
+
+/* ---------- Marca Patio ---------- */
+.marca-logo { display: flex; align-items: center; justify-content: center; width: 100%; padding: var(--e-1) 0 var(--e-3); color: var(--riel-sobre-activo); --logo-punto: var(--amarillo-400); }
+.marca-logo .ic-logo { width: 2.75rem; height: 2.75rem; }
+.presentacion { display: flex; align-items: center; gap: var(--e-3); margin: var(--e-6) 0 var(--e-5); color: var(--principal); }
+.presentacion .ic-logo { width: 3.5rem; height: 3.5rem; flex: none; }
+.marca-nombre { font-size: var(--t-3xl); font-weight: 800; letter-spacing: var(--tracking-titulo); line-height: 1; }
+.presentacion small { display: block; margin-top: var(--e-1); }
+@media (max-width: 48rem) { .marca-logo { display: none; } }

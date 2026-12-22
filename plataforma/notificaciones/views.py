@@ -33,7 +33,7 @@ def manifiesto(request):
     return JsonResponse({
         "name": settings.NOMBRE_APP, "short_name": settings.NOMBRE_CORTO, "lang": "es-AR",
         "id": "/", "start_url": "/", "scope": "/", "display": "standalone",
-        "background_color": "#f4f1f6", "theme_color": "#1d1424", "icons": iconos,
+        "background_color": "#f2f7f9", "theme_color": "#0b3a57", "icons": iconos,
     }, content_type="application/manifest+json")
 
 
