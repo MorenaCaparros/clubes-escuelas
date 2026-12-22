@@ -22,6 +22,10 @@ if not SECRET_KEY:
     SECRET_KEY = "solo-para-desarrollo-local"
 
 ALLOWED_HOSTS = os.environ.get("PLAT_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+# Render informa solo el dominio que le asigna.
+_render = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if _render:
+    ALLOWED_HOSTS.append(_render)
 
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -76,6 +80,10 @@ if os.environ.get("PLAT_DB_NAME"):
         "PASSWORD": os.environ.get("PLAT_DB_PASSWORD", ""),
         "HOST": os.environ.get("PLAT_DB_HOST", "127.0.0.1"),
         "PORT": os.environ.get("PLAT_DB_PORT", "5432"),
+        # Supabase exige SSL y su pooler no admite sentencias preparadas.
+        "OPTIONS": ({"sslmode": "require", "prepare_threshold": None}
+                    if os.environ.get("PLAT_DB_SSL") == "1" else {}),
+        "DISABLE_SERVER_SIDE_CURSORS": os.environ.get("PLAT_DB_SSL") == "1",
     }}
 else:
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
@@ -113,6 +121,8 @@ if not DEBUG:
     # Detrás del proxy del hosting, que es quien termina el HTTPS.
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("PLAT_ORIGENES", "").split(",") if o]
+    if _render:
+        CSRF_TRUSTED_ORIGINS.append(f"https://{_render}")
 
 # Nombre provisorio: es el que se ve al instalar la app en el celular.
 NOMBRE_APP = os.environ.get("PLAT_NOMBRE", "Escuelas y clubes")

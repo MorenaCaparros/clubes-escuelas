@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: clubes-escuelas
+    runtime: docker
+    dockerContext: plataforma
+    dockerfilePath: plataforma/Dockerfile
+    plan: free
+    healthCheckPath: /ingresar/
+    envVars:
+      - key: PLAT_SECRET_KEY
+        generateValue: true
+      - key: PLAT_DB_SSL
+        value: "1"
+      - key: PLAT_DB_NAME
+        value: postgres
+      - key: PLAT_DB_USER
+        sync: false
+      - key: PLAT_DB_PASSWORD
+        sync: false
+      - key: PLAT_DB_HOST
+        sync: false
+      - key: PLAT_DB_PORT
+        value: "5432"
