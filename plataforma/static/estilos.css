@@ -1,3 +1,5 @@
+/* Bricolage Grotesque (SIL Open Font License 1.1), solo para títulos y la marca. */
+@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 500 800; font-display: swap; src: url("fuentes/bricolage-grotesque.woff2") format("woff2"); }
 /* Componentes. Solo usan variables de tokens.css (ver docs/diseno.md). */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
