@@ -18,7 +18,9 @@ from personas.models import Persona
 from turnos.models import Compra
 
 from .actual import activar
-from .models import Membresia
+from notificaciones.management.commands.recordar_vencimientos import recordar
+
+from .models import Institucion, Membresia
 from .tests import Base
 
 
@@ -243,3 +245,59 @@ class Citas(Base):
         horario = self._libre()
         self.entrar("familia")
         self.assertEqual(self.client.get(f"/entrevistas/horarios/{horario.pk}/citar/").status_code, 403)
+
+
+class RecordatorioDeCuotas(Base):
+    def _avisos(self):
+        return Aviso.todos.filter(titulo="Una cuota está por vencer").count()
+
+    def _vence(self):
+        return self.datos_a["cuota"].vence
+
+    def _sin_pago(self):
+        pago = self.datos_a["pago"]
+        pago.__class__.todos.filter(pk=pago.pk).delete()
+
+    def test_por_defecto_esta_apagado(self):
+        self.assertFalse(self.a.recordar_cuotas)
+        self._sin_pago()
+        self.assertEqual(recordar(self._vence() - timedelta(days=1)), 0)
+        self.assertEqual(self._avisos(), 0)
+
+    def test_solo_avisa_la_que_lo_activo(self):
+        self._sin_pago()
+        Institucion.objects.filter(pk=self.a.pk).update(recordar_cuotas=True)
+        recordar(self._vence() - timedelta(days=1))
+        with activar(self.a):
+            self.assertEqual(self._avisos(), 1)
+        self.assertEqual(Aviso.todos.filter(institucion=self.b, titulo="Una cuota está por vencer").count(), 0)
+
+    def test_respeta_los_dias_de_anticipacion(self):
+        self._sin_pago()
+        Institucion.objects.filter(pk=self.a.pk).update(recordar_cuotas=True, dias_recordatorio=1)
+        recordar(self._vence() - timedelta(days=2))
+        self.assertEqual(self._avisos(), 0)
+        recordar(self._vence() - timedelta(days=1))
+        self.assertEqual(self._avisos(), 1)
+
+    def test_apagarlo_no_borra_lo_ya_enviado(self):
+        self._sin_pago()
+        Institucion.objects.filter(pk=self.a.pk).update(recordar_cuotas=True)
+        recordar(self._vence() - timedelta(days=1))
+        Institucion.objects.filter(pk=self.a.pk).update(recordar_cuotas=False)
+        recordar(self._vence() - timedelta(days=1))
+        self.assertEqual(self._avisos(), 1)
+
+    def test_la_direccion_lo_cambia_en_ajustes(self):
+        self.entrar("direccion")
+        datos = {"nombre": self.a.nombre, "tipo": self.a.tipo, "color": self.a.color,
+                 "palabra_integrante": "alumno", "palabra_integrantes": "alumnos", "edad_minima": 13,
+                 "dias_comprobantes": 90, "dias_certificados": 90, "aclaracion_certificados": "",
+                 "elegidos": self.a.modulos, "recordar_cuotas": "on", "dias_recordatorio": 5}
+        self.client.post("/configuracion/", datos)
+        self.a.refresh_from_db()
+        self.assertTrue(self.a.recordar_cuotas)
+        self.assertEqual(self.a.dias_recordatorio, 5)
+        self.client.post("/configuracion/", {**datos, "dias_recordatorio": 40})
+        self.a.refresh_from_db()
+        self.assertEqual(self.a.dias_recordatorio, 5)

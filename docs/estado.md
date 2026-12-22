@@ -64,7 +64,7 @@ Criterios que tomé (confirmados el 9/12/2026):
 - La alerta compara listas por el orden en que se guardaron.
 
 Avisos al celular: en Render van como variables PLAT_VAPID_* (ver render.yaml y docs/publicar.md).
-`recordar_vencimientos` y `depurar` una vez por día; poner un correo real en PLAT_VAPID_CONTACTO.
+`recordar_vencimientos` (solo avisa a las instituciones que lo activaron en Ajustes) y `depurar` una vez por día; poner un correo real en PLAT_VAPID_CONTACTO.
 
 ## Etapa 4, turnos con créditos: construida
 App `turnos`: turnos con cupo y repetición semanal, reservas, cancelación, lista de espera, lista de

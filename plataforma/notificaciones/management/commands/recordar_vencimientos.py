@@ -1,4 +1,4 @@
-"""Avisa las cuotas que vencen en los próximos días. Pensado para correr una vez por día."""
+"""Avisa las cuotas por vencer, solo en las instituciones que lo activaron. Una vez por día."""
 
 from datetime import timedelta
 
@@ -11,17 +11,14 @@ from instituciones.models import Institucion
 from notificaciones.destinatarios import familia_de
 from notificaciones.envio import avisar
 
-DIAS = 3
-
-
 def recordar(hoy=None):
     hoy = hoy or timezone.localdate()
     enviados = 0
     for institucion in Institucion.objects.all():
-        if not {"cuotas", "avisos"} <= set(institucion.modulos):
+        if not institucion.recordar_cuotas or not {"cuotas", "avisos"} <= set(institucion.modulos):
             continue
         with activar(institucion):
-            for cuota in cuotas_con_datos().filter(vence__range=(hoy, hoy + timedelta(days=DIAS)), anulada=False):
+            for cuota in cuotas_con_datos().filter(vence__range=(hoy, hoy + timedelta(days=institucion.dias_recordatorio)), anulada=False):
                 if cuota.estado(hoy) != "pendiente":
                     continue
                 persona = cuota.inscripcion.persona
@@ -33,7 +30,7 @@ def recordar(hoy=None):
 
 
 class Command(BaseCommand):
-    help = "Avisa las cuotas que vencen en los próximos días. No repite avisos."
+    help = "Avisa las cuotas por vencer en las instituciones que lo activaron. No repite avisos."
 
     def handle(self, *args, **options):
         self.stdout.write(f"Avisos nuevos: {recordar()}")

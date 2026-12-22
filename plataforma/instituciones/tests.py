@@ -280,7 +280,7 @@ class Configuracion(Base):
         self.entrar("direccion")
         datos = {"nombre": "Institucion A", "tipo": "club", "color": "#14603f", "edad_minima": 13,
                  "palabra_integrante": "socio", "palabra_integrantes": "socios", "elegidos": [],
-                 "dias_comprobantes": 90, "dias_certificados": 90}
+                 "dias_comprobantes": 90, "dias_certificados": 90, "dias_recordatorio": 3}
         return self.client.post("/configuracion/", {**datos, **cambios})
 
     def test_apagar_un_modulo_lo_saca_del_menu_y_lo_cierra(self):

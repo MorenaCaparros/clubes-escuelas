@@ -48,6 +48,14 @@ class Institucion(models.Model):
     edad_minima = models.PositiveSmallIntegerField("desde qué edad", default=13)
     docentes_comunican = models.BooleanField(
         "los docentes pueden mandar comunicados a las familias de sus actividades", default=False)
+    recordar_cuotas = models.BooleanField(
+        "avisar a las familias cuando una cuota está por vencer", default=False,
+        help_text="Es un aviso automático, una vez por cuota. Si lo apagás, no se mandan más; "
+                  "los que ya salieron no se tocan.")
+    dias_recordatorio = models.PositiveSmallIntegerField(
+        "cuántos días antes del vencimiento", default=3,
+        validators=[MinValueValidator(1), MaxValueValidator(15)],
+        help_text="Cambiarlo vale para los próximos avisos, no para los ya enviados.")
     dias_comprobantes = models.PositiveSmallIntegerField(
         "días que se ven los comprobantes de pago", default=90,
         validators=[MinValueValidator(30), MaxValueValidator(1095)],

@@ -111,6 +111,7 @@ class Asistencia(Base):
         self.assertEqual(self.titulos("familia"), ["Nuevo comunicado"])
         self.assertEqual(self.titulos("docente"), [])
         self.datos_a["pago"].__class__.todos.filter(pk=self.datos_a["pago"].pk).delete()
+        Institucion.objects.filter(pk=self.a.pk).update(recordar_cuotas=True)
         recordar(self.datos_a["cuota"].vence - timedelta(days=2))
         recordar(self.datos_a["cuota"].vence - timedelta(days=1))
         self.assertEqual(self.titulos("familia").count("Una cuota está por vencer"), 1)
