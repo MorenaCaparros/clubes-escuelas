@@ -33,3 +33,6 @@ services:
         sync: false
       - key: PLAT_OPENROUTER_MODELO
         value: openai/gpt-4o-mini
+      # Clave para que GitHub Actions dispare las tareas diarias (ver .github/workflows/tareas-diarias.yml).
+      - key: PLAT_TAREAS_CLAVE
+        sync: false

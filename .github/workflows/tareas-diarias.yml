@@ -1,0 +1,20 @@
+name: Tareas diarias
+# Recordatorios de cuotas por vencer y limpieza de archivos viejos (Render gratis no programa tareas).
+# Hace falta cargar dos secretos en el repo: SITIO_URL (https://...onrender.com) y TAREAS_CLAVE
+# (la misma que PLAT_TAREAS_CLAVE en Render).
+on:
+  schedule:
+    - cron: "0 11 * * *"   # 08:00 en Argentina (UTC-3)
+  workflow_dispatch:
+jobs:
+  tareas:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Llamar a las tareas diarias
+        env:
+          SITIO_URL: ${{ secrets.SITIO_URL }}
+          TAREAS_CLAVE: ${{ secrets.TAREAS_CLAVE }}
+        run: |
+          # El servicio gratis puede estar dormido: la primera llamada lo despierta, por eso los reintentos.
+          curl --fail --show-error --silent --max-time 180 --retry 4 --retry-delay 30 --retry-all-errors \
+            -X POST -H "Authorization: Bearer ${TAREAS_CLAVE}" "${SITIO_URL%/}/tareas/diarias/"

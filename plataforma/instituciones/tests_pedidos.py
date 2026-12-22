@@ -5,6 +5,7 @@ from io import StringIO
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
+from django.test import override_settings
 from django.utils import timezone
 
 from asistencia.models import Docencia
@@ -301,3 +302,74 @@ class RecordatorioDeCuotas(Base):
         self.client.post("/configuracion/", {**datos, "dias_recordatorio": 40})
         self.a.refresh_from_db()
         self.assertEqual(self.a.dias_recordatorio, 5)
+
+
+class AltaDeInstitucion(Base):
+    def _crear(self, *args):
+        salida = StringIO()
+        call_command("crear_institucion", *args, stdout=salida)
+        texto = salida.getvalue()
+        return texto, next(l for l in texto.splitlines() if "/invitacion/" in l).strip()
+
+    def test_la_direccion_crea_su_cuenta_con_el_enlace(self):
+        texto, enlace = self._crear("Club Nuevo", "--tipo", "club", "--sitio", "https://patio.test")
+        self.assertTrue(enlace.startswith("https://patio.test/invitacion/"))
+        ruta = enlace.removeprefix("https://patio.test")
+        self.assertEqual(self.client.get(ruta).status_code, 200)
+        r = self.client.post(ruta, {"username": "nueva-direccion", "password1": "una-clave-larga-123", "password2": "una-clave-larga-123"})
+        self.assertEqual(r.status_code, 302)
+        inst = Institucion.objects.get(nombre="Club Nuevo")
+        miembro = Membresia.objects.get(institucion=inst)
+        self.assertEqual((miembro.usuario.username, miembro.rol), ("nueva-direccion", "direccion"))
+        self.assertEqual(self.client.get(ruta).status_code, 410)  # un solo uso
+
+    def test_arranca_con_modulos_basicos_y_certificados_de_arranque(self):
+        self._crear("Colegio Nuevo", "--tipo", "escuela")
+        inst = Institucion.objects.get(nombre="Colegio Nuevo")
+        self.assertEqual(inst.modulos, ["cuotas", "comprobantes", "asistencia", "avisos", "asistente"])
+        self.assertEqual((inst.palabra_integrante, inst.palabra_integrantes), ("alumno", "alumnos"))
+        with activar(inst):
+            from certificados.models import Tipo
+            self.assertTrue(Tipo.objects.exists())
+
+    def test_no_se_pisa_ni_se_acepta_cualquier_cosa(self):
+        from django.core.management.base import CommandError
+        self._crear("Club Repetido")
+        for args in (("club repetido",), ("Otro", "--modulos", "inventado"), ("Otro", "--color", "#ffff00")):
+            with self.assertRaises(CommandError):
+                self._crear(*args)
+        self.assertEqual(Institucion.objects.filter(nombre__icontains="otro").count(), 0)
+
+    def test_no_toca_a_las_demas_instituciones(self):
+        antes = list(Institucion.objects.order_by("pk").values_list("pk", "modulos"))
+        self._crear("Club Aparte")
+        self.assertEqual(list(Institucion.objects.filter(pk__in=[a for a, _ in antes]).order_by("pk")
+                              .values_list("pk", "modulos")), antes)
+
+
+@override_settings(TAREAS_CLAVE="clave-de-las-tareas")
+class TareasDiarias(Base):
+    def _post(self, clave="clave-de-las-tareas"):
+        cabeceras = {"Authorization": f"Bearer {clave}"} if clave else {}
+        return self.client.post("/tareas/diarias/", headers=cabeceras)
+
+    def test_sin_clave_configurada_no_existe(self):
+        with override_settings(TAREAS_CLAVE=""):
+            self.assertEqual(self._post("").status_code, 404)
+            self.assertEqual(self._post("cualquiera").status_code, 404)
+
+    def test_clave_incorrecta_o_ausente(self):
+        self.assertEqual(self._post("otra").status_code, 403)
+        self.assertEqual(self._post("").status_code, 403)
+
+    def test_solo_post(self):
+        self.assertEqual(self.client.get("/tareas/diarias/", headers={"Authorization": "Bearer clave-de-las-tareas"}).status_code, 405)
+
+    def test_con_la_clave_manda_los_recordatorios_de_quien_los_activo(self):
+        Institucion.objects.filter(pk=self.a.pk).update(recordar_cuotas=True, dias_recordatorio=15)
+        pago = self.datos_a["pago"]
+        pago.__class__.todos.filter(pk=pago.pk).delete()
+        r = self._post()
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["avisos_de_cuotas"], 1)
+        self.assertEqual(self._post().json()["avisos_de_cuotas"], 0)  # sin repetir

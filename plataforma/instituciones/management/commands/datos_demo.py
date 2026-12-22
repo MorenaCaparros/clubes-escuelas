@@ -1,5 +1,6 @@
 """Dos instituciones con datos inventados, para probar. Las claves quedan en acceso-local.txt."""
 
+import os
 import secrets
 from datetime import date, timedelta
 
@@ -105,16 +106,20 @@ def cargar_tramites(inst):
 class Command(BaseCommand):
     help = "Carga datos inventados (solo en desarrollo). Completa los de ejemplo sin borrar nada."
 
-    def escribir_usuarios(self):
-        archivo = settings.BASE_DIR / "acceso-local.txt"
+    def add_arguments(self, parser):
+        parser.add_argument("--archivo", default="acceso-local.txt",
+                            help="Dónde dejar las claves (en la carpeta plataforma). Para otra base, usá otro nombre.")
+
+    def escribir_usuarios(self, archivo):
         if archivo.exists():
             archivo.write_text(archivo.read_text().replace(
                 "Usuarios: direccion, familia\n", "Usuarios: direccion, familia, preceptor, docente\n"))
 
     @transaction.atomic
     def handle(self, *args, **options):
-        if not settings.DEBUG:
-            raise CommandError("Solo con PLAT_DEBUG=1.")
+        if not (settings.DEBUG or os.environ.get("PLAT_PERMITIR_DEMO") == "1"):
+            raise CommandError("Solo con PLAT_DEBUG=1, o con PLAT_PERMITIR_DEMO=1 si de verdad querés datos inventados acá.")
+        destino = settings.BASE_DIR / options["archivo"]
         if Institucion.objects.exists():
             for inst in Institucion.objects.filter(nombre__in=EJEMPLOS):
                 with activar(inst):
@@ -122,7 +127,7 @@ class Command(BaseCommand):
                     cargar_equipo(inst)
                     cargar_turnos(inst)
                     cargar_tramites(inst)
-            self.escribir_usuarios()
+            self.escribir_usuarios(destino)
             self.stdout.write("Completé las instituciones de ejemplo. La clave no cambió.")
             return
         clave = secrets.token_urlsafe(12)
@@ -151,6 +156,5 @@ class Command(BaseCommand):
                 cargar_equipo(inst)
                 cargar_turnos(inst)
                 cargar_tramites(inst)
-        (settings.BASE_DIR / "acceso-local.txt").write_text(
-            f"Usuarios: direccion, familia, preceptor, docente\nClave: {clave}\n")
-        self.stdout.write("Listo. Usuarios y clave en acceso-local.txt")
+        destino.write_text(f"Usuarios: direccion, familia, preceptor, docente\nClave: {clave}\n")
+        self.stdout.write(f"Listo. Usuarios y clave en {destino.name}")

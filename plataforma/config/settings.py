@@ -153,3 +153,6 @@ DIAS_ARCHIVO = 365
 OPENROUTER_CLAVE = os.environ.get("PLAT_OPENROUTER_CLAVE", "")
 OPENROUTER_MODELO = os.environ.get("PLAT_OPENROUTER_MODELO", "openai/gpt-4o-mini")
 ASISTENTE_IA_POR_DIA = int(os.environ.get("PLAT_ASISTENTE_IA_POR_DIA", "30"))
+
+# Clave para que un cron externo dispare las tareas diarias (recordatorios y depuración). Vacía: apagado.
+TAREAS_CLAVE = os.environ.get("PLAT_TAREAS_CLAVE", "")

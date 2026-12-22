@@ -1,6 +1,9 @@
 from django.urls import include, path
 
+from comun import tareas
+
 urlpatterns = [
+    path("tareas/diarias/", tareas.diarias, name="tareas_diarias"),
     path("", include("instituciones.urls")),
     path("", include("cuentas.urls")),
     path("personas/", include("personas.urls")),

@@ -13,11 +13,20 @@ Con HTTPS se pueden probar los avisos al celular, el micrófono de las entrevist
 | `PLAT_VAPID_PUBLICA`, `PLAT_VAPID_PRIVADA`, `PLAT_VAPID_CONTACTO` | Avisos al celular (`manage.py claves_avisos`). El contacto, un `mailto:` real. |
 | `PLAT_DOBLE_FACTOR_OBLIGATORIO` | `1` por defecto. |
 
+| `PLAT_TAREAS_CLAVE` | Clave para que un cron externo dispare las tareas diarias. Vacía: apagado. |
+| `PLAT_OPENROUTER_CLAVE` | Clave de openrouter.ai, solo si alguna institución usa la IA del asistente. |
+
 ## Pasos
 1. Crear una base PostgreSQL y un servicio web desde `plataforma/Dockerfile` (el contenedor corre `migrate` al iniciar).
 2. Cargar las variables de arriba.
-3. Primera vez: `python manage.py datos_demo` (solo datos inventados).
-4. Programar una vez por día: `recordar_vencimientos`, `depurar` y `transcribir`.
+3. Cuentas: en Render gratis no hay Shell, así que los comandos se corren desde tu compu contra Supabase con
+   `plataforma/contra_supabase.sh` (usa las variables SUPABASE_* del `.env` de la raíz):
+   - Una institución real: `./contra_supabase.sh crear_institucion "Club Atlético" --tipo club --sitio https://TU-SITIO`.
+     Devuelve un enlace de un solo uso para que la dirección cree su cuenta (nadie maneja su clave).
+   - Datos inventados para probar: `PLAT_PERMITIR_DEMO=1 ./contra_supabase.sh datos_demo --archivo acceso-supabase.txt`.
+4. Tareas diarias: el flujo `.github/workflows/tareas-diarias.yml` llama a `/tareas/diarias/` a las 8 (hora de
+   Argentina) y corre los recordatorios de cuotas y la depuración. Necesita la variable `PLAT_TAREAS_CLAVE` en Render
+   y dos secretos en GitHub (`TAREAS_CLAVE`, con el mismo valor, y `SITIO_URL`). `transcribir` queda aparte: necesita Whisper.
 5. Los archivos subidos viven en `plataforma/privado/`: montar un disco persistente ahí y hacer copias.
 
 ## Pendiente de verificar en un celular
