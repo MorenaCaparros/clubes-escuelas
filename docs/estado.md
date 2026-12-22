@@ -128,7 +128,7 @@ Todas se configuran por institución, en Ajustes salvo donde se indica:
 - Los criterios de las etapas 2 a 5 que tomé quedan confirmados.
 
 ## Nombre
-Sin elegir. Provisorio "Escuelas y clubes" (PLAT_NOMBRE y PLAT_NOMBRE_CORTO).
+Elegido: Patio (22/12/2026). Se cambia con PLAT_NOMBRE y PLAT_NOMBRE_CORTO. Logo, paleta y tipografía salen de propuesta.html. Falta alojar la tipografía Bricolage Grotesque; mientras tanto se usa la del sistema.
 
 ## Sigue: etapa 6 (asistente guiado)
 La IA queda para después; antes hay que definir proveedor, costo y datos de menores. Incluye dictado.
