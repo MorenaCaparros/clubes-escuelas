@@ -17,7 +17,7 @@ class ConfiguracionForm(forms.ModelForm):
         model = Institucion
         fields = ["nombre", "tipo", "color", "palabra_integrante", "palabra_integrantes",
                   "acceso_adolescentes", "edad_minima", "docentes_comunican", "recordar_cuotas",
-                  "dias_recordatorio", "dias_comprobantes",
+                  "dias_recordatorio", "faltas_permitidas", "asistente_ia", "dias_comprobantes",
                   "dias_certificados", "aclaracion_certificados"]
         widgets = {"color": forms.TextInput(attrs={"type": "color"}),
                    "aclaracion_certificados": forms.Textarea(attrs={"rows": 3})}

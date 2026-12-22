@@ -53,7 +53,7 @@ def cargar_cuotas():
 def cargar_equipo(inst):
     """Preceptor y docente de ejemplo (misma clave que dirección) y módulos nuevos prendidos."""
     inst.refresh_from_db()
-    inst.modulos = con_dependencias([*inst.modulos, "asistencia", "avisos"])
+    inst.modulos = con_dependencias([*inst.modulos, "asistencia", "avisos", "asistente"])
     inst.save(update_fields=["modulos"])
     clave = Usuario.objects.get(username="direccion").password  # ya cifrada
     for rol in ("preceptor", "docente"):

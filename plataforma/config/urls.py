@@ -10,4 +10,5 @@ urlpatterns = [
     path("", include("turnos.urls")),
     path("", include("certificados.urls")),
     path("", include("entrevistas.urls")),
+    path("", include("asistente.urls")),
 ]

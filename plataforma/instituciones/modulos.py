@@ -8,7 +8,7 @@ MODULOS = {
     "turnos": {"nombre": "Turnos con créditos", "requiere": [], "listo": True, "url": "turnos"},
     "certificados": {"nombre": "Certificados", "requiere": [], "listo": True, "url": "certificados"},
     "entrevistas": {"nombre": "Entrevistas", "requiere": [], "listo": True, "url": "entrevistas"},
-    "asistente": {"nombre": "Asistente", "requiere": [], "listo": False},
+    "asistente": {"nombre": "Asistente", "requiere": [], "listo": True, "url": "asistente"},
 }
 
 

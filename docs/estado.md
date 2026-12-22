@@ -130,5 +130,20 @@ Todas se configuran por institución, en Ajustes salvo donde se indica:
 ## Nombre
 Elegido: Patio (22/12/2026). Se cambia con PLAT_NOMBRE y PLAT_NOMBRE_CORTO. Logo, paleta y tipografía salen de propuesta.html. Tipografía de títulos: Bricolage Grotesque, alojada en static/fuentes (licencia OFL).
 
-## Sigue: etapa 6 (asistente guiado)
-La IA queda para después; antes hay que definir proveedor, costo y datos de menores. Incluye dictado.
+## Etapa 6, asistente: primera versión construida (22/12/2026)
+App `asistente` (módulo "Asistente", lo prende cada institución). Decidido por Morena:
+- Es un chat **sin IA por defecto**: guías paso a paso, consultas a la base y preguntas frecuentes.
+  La IA es opcional, la prende cada institución en Ajustes ("el asistente puede usar inteligencia artificial")
+  y va por **OpenRouter** (`PLAT_OPENROUTER_CLAVE`, `PLAT_OPENROUTER_MODELO`, tope `PLAT_ASISTENTE_IA_POR_DIA`).
+- Para familias y personal; el adolescente tiene una versión limitada (solo sus faltas y actividades, sin cuotas).
+- **Anonimizar**: documento, foto, correo y teléfono nunca salen. La IA no ve la base: solo puede pedir lo que
+  ya piden las consultas, con los permisos de quien pregunta. Los nombres sí viajan (decisión de Morena).
+  Se pide a OpenRouter solo proveedores que no guardan ni entrenan (`data_collection: deny`).
+- No se guarda ninguna pregunta ni respuesta; solo cuántas consultas con IA hizo cada cuenta por día.
+- El motivo de una falta (puede traer datos de salud) nunca aparece.
+- Dictado por voz con el navegador (es-AR), en el equipo si puede; si no, el audio lo procesa el servicio de voz
+  del navegador y la pantalla lo avisa. Lectura de respuestas en voz alta solo con voces instaladas en el equipo.
+- "Cuántas faltas le quedan": la institución define faltas sin justificar permitidas por año (opcional).
+  Un día cuenta una vez y no cuenta si después estuvo presente.
+Pendiente: probar el dictado en un celular real; las guías repiten textos de botones (hay una prueba que avisa si
+alguno deja de existir); más preguntas frecuentes según lo que pregunte la gente.

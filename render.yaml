@@ -28,3 +28,8 @@ services:
         sync: false
       - key: PLAT_VAPID_CONTACTO
         sync: false
+      # Asistente con IA (opcional; cada institución lo enciende en Ajustes). Clave de openrouter.ai.
+      - key: PLAT_OPENROUTER_CLAVE
+        sync: false
+      - key: PLAT_OPENROUTER_MODELO
+        value: openai/gpt-4o-mini

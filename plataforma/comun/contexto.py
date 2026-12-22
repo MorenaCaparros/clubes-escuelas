@@ -17,6 +17,7 @@ def institucion(request):
         "ve_certificados": "certificados" in inst.modulos and request.membresia.rol not in ("preceptor", "docente"),
         "ve_entrevistas": "entrevistas" in inst.modulos and request.membresia.rol != "adolescente",
         "ve_avisos": "avisos" in inst.modulos,
+        "ve_asistente": "asistente" in inst.modulos,
         "sin_leer": Aviso.objects.filter(usuario=request.user, leido=False).count() if "avisos" in inst.modulos else 0,
         "ve_cuotas": ve_pagos and "cuotas" in inst.modulos,
         "puede": {p: True for p in request.permisos},

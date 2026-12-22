@@ -1,0 +1,5 @@
+<div class="mensaje suyo"><span class="saltar">Asistente: </span>
+  {% if r.texto %}<p>{{ r.texto }}</p>{% endif %}
+  {% if r.pasos %}<ol>{% for paso in r.pasos %}<li>{{ paso }}</li>{% endfor %}</ol>{% endif %}
+  {% if r.enlaces %}<p class="grupo">{% for e in r.enlaces %}<a class="boton suave" href="{{ e.url }}">{{ e.texto }}</a>{% endfor %}</p>{% endif %}
+</div>

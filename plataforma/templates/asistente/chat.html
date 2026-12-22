@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Asistente{% endblock %}
+{% block contenido %}
+<h1>Asistente</h1>
+<p>Preguntame cómo hacer algo o consultame un dato. Podés escribir o hablar.</p>
+
+<div id="conversacion" class="conversacion" role="log" aria-live="polite" aria-label="Conversación con el asistente">
+  {% if pregunta %}
+  <p class="mensaje mio"><span class="saltar">Vos: </span>{{ pregunta }}</p>
+  {% include "asistente/_respuesta.html" with r=respuesta %}
+  {% endif %}
+</div>
+
+<form method="post" id="form-asistente" class="tarjeta" action="{% url 'asistente' %}">{% csrf_token %}
+  <label for="texto">Tu consulta</label>
+  <input type="text" name="texto" id="texto" maxlength="300" autocomplete="off" required placeholder="Por ejemplo: ¿Cómo subo un comprobante?">
+  <div class="grupo">
+    <button class="boton">Enviar</button>
+    <button type="button" class="boton suave" id="hablar" hidden aria-pressed="false">Hablar</button>
+  </div>
+  <p class="grupo" id="opcion-leer" hidden><label class="casilla"><input type="checkbox" id="leer-respuestas"> Leer las respuestas en voz alta</label></p>
+  <p id="estado-asistente" role="status"></p>
+</form>
+
+{% if sugerencias %}
+<section aria-labelledby="t-sug"><h2 id="t-sug">Podés probar</h2>
+  <p class="grupo">{% for s in sugerencias %}<button type="button" class="boton suave sugerencia" data-pregunta="{{ s }}">{{ s }}</button>{% endfor %}</p>
+</section>
+{% endif %}
+
+<p><small>No guardamos tus preguntas ni las respuestas.
+{% if con_ia %}Si no encuentro la respuesta, puedo consultar a un servicio de inteligencia artificial. Antes saco de lo que escribís los documentos, correos y teléfonos.{% endif %}
+Para hablar, el dictado lo hace tu navegador: si tu equipo no puede hacerlo sin internet, el audio lo procesa el servicio de voz del navegador (Google en Chrome, Apple en Safari).</small></p>
+<script src="{% static 'js/asistente.js' %}" defer></script>
+{% endblock %}

@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "turnos",
     "certificados",
     "entrevistas",
+    "asistente",
 ]
 
 MIDDLEWARE = [
@@ -147,3 +148,8 @@ DOBLE_FACTOR_OBLIGATORIO = os.environ.get("PLAT_DOBLE_FACTOR_OBLIGATORIO", "1") 
 # Comprobantes y certificados: tras el plazo de cada institución dejan de verse, pero se
 # conservan archivados hasta cumplir este tiempo (ver `manage.py depurar`).
 DIAS_ARCHIVO = 365
+
+# Asistente con inteligencia artificial (opcional, lo enciende cada institución). Usa OpenRouter.
+OPENROUTER_CLAVE = os.environ.get("PLAT_OPENROUTER_CLAVE", "")
+OPENROUTER_MODELO = os.environ.get("PLAT_OPENROUTER_MODELO", "openai/gpt-4o-mini")
+ASISTENTE_IA_POR_DIA = int(os.environ.get("PLAT_ASISTENTE_IA_POR_DIA", "30"))

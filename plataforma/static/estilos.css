@@ -164,3 +164,17 @@ fieldset.marca legend + * { clear: both; }
   .acceso-marca .marca-nombre { font-size: var(--t-2xl); }
   .acceso .area { align-items: flex-start; padding: var(--e-6) var(--e-4) var(--e-8); }
 }
+
+/* ---------- Asistente ---------- */
+.conversacion { display: grid; gap: var(--e-3); margin-bottom: var(--e-4); }
+.mensaje { max-width: 40rem; padding: var(--e-3) var(--e-4); border-radius: var(--r-lg); overflow-wrap: anywhere; }
+.mensaje p { margin: 0 0 var(--e-2); white-space: pre-line; }
+.mensaje > :last-child { margin-bottom: 0; }
+.mensaje.mio { justify-self: end; background: var(--principal); color: var(--sobre-principal); border-bottom-right-radius: var(--r-xs); }
+.mensaje.suyo { background: var(--papel); box-shadow: var(--sombra-1); border-bottom-left-radius: var(--r-xs); }
+.mensaje ol { margin: var(--e-2) 0; padding-left: var(--e-6); }
+.mensaje li { margin-bottom: var(--e-2); }
+#form-asistente input[type=text] { display: block; width: 100%; margin: var(--e-1) 0 var(--e-3); min-height: 3rem; }
+#form-asistente label { font-weight: var(--peso-fuerte); }
+#form-asistente .casilla { font-weight: var(--peso-normal); }
+.sugerencia { text-align: left; }

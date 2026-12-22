@@ -56,6 +56,14 @@ class Institucion(models.Model):
         "cuántos días antes del vencimiento", default=3,
         validators=[MinValueValidator(1), MaxValueValidator(15)],
         help_text="Cambiarlo vale para los próximos avisos, no para los ya enviados.")
+    asistente_ia = models.BooleanField(
+        "el asistente puede usar inteligencia artificial", default=False,
+        help_text="Sin esto, el asistente responde con guías y consultas propias. Con esto, lo que no entienda se "
+                  "consulta a un servicio externo (OpenRouter). Nunca se le envían documentos, fotos ni datos de contacto.")
+    faltas_permitidas = models.PositiveSmallIntegerField(
+        "faltas sin justificar que se permiten por año", null=True, blank=True,
+        validators=[MinValueValidator(1), MaxValueValidator(365)],
+        help_text="Opcional. Si lo completás, el asistente puede decir cuántas faltas le quedan a cada persona.")
     dias_comprobantes = models.PositiveSmallIntegerField(
         "días que se ven los comprobantes de pago", default=90,
         validators=[MinValueValidator(30), MaxValueValidator(1095)],
