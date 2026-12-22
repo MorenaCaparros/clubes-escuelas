@@ -130,6 +130,18 @@ Todas se configuran por institución, en Ajustes salvo donde se indica:
 ## Nombre
 Elegido: Patio (22/12/2026). Se cambia con PLAT_NOMBRE y PLAT_NOMBRE_CORTO. Logo, paleta y tipografía salen de propuesta.html. Tipografía de títulos: Bricolage Grotesque, alojada en static/fuentes (licencia OFL).
 
+## Puesta en marcha en Render y Supabase (22/12/2026)
+- Alta de instituciones reales: `manage.py crear_institucion "Nombre" --tipo club|escuela|ambos` crea la institución
+  (módulos básicos y certificados de arranque) y devuelve un enlace de un solo uso para que la dirección cree su cuenta.
+  Nadie maneja contraseñas ajenas.
+- Render gratis no tiene Shell: `plataforma/contra_supabase.sh <comando>` corre cualquier comando de manage.py desde la
+  compu contra la base de Supabase, con las variables SUPABASE_* del `.env` de la raíz.
+- Datos de demo en la base de Supabase (cargados el 22/12/2026, claves en `plataforma/acceso-supabase.txt`, fuera de git).
+  `datos_demo` solo corre en desarrollo o con `PLAT_PERMITIR_DEMO=1`.
+- Tareas diarias (recordatorios y depuración): `POST /tareas/diarias/` con `Authorization: Bearer <PLAT_TAREAS_CLAVE>`,
+  disparado por `.github/workflows/tareas-diarias.yml` a las 8 (Argentina). Faltan los secretos `TAREAS_CLAVE` y
+  `SITIO_URL` en GitHub y la variable `PLAT_TAREAS_CLAVE` en Render.
+
 ## Etapa 6, asistente: primera versión construida (22/12/2026)
 App `asistente` (módulo "Asistente", lo prende cada institución). Decidido por Morena:
 - Es un chat **sin IA por defecto**: guías paso a paso, consultas a la base y preguntas frecuentes.
