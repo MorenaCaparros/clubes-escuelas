@@ -21,3 +21,10 @@ services:
         sync: false
       - key: PLAT_DB_PORT
         value: "5432"
+      # Avisos al celular. Copiar las claves del .env local; el contacto es un mailto: real.
+      - key: PLAT_VAPID_PUBLICA
+        sync: false
+      - key: PLAT_VAPID_PRIVADA
+        sync: false
+      - key: PLAT_VAPID_CONTACTO
+        sync: false

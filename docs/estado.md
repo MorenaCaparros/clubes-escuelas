@@ -63,7 +63,7 @@ Criterios que tomé (confirmados el 9/12/2026):
 - Comunicados: dirección, administración y preceptor, a todas las familias o a una actividad.
 - La alerta compara listas por el orden en que se guardaron.
 
-Pendiente: probar los avisos en un celular real (hace falta publicar con HTTPS); programar
+Avisos al celular: en Render van como variables PLAT_VAPID_* (ver render.yaml y docs/publicar.md).
 `recordar_vencimientos` y `depurar` una vez por día; poner un correo real en PLAT_VAPID_CONTACTO.
 
 ## Etapa 4, turnos con créditos: construida
