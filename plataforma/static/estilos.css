@@ -132,8 +132,35 @@ fieldset.marca legend + * { clear: both; }
 /* ---------- Marca Patio ---------- */
 .marca-logo { display: flex; align-items: center; justify-content: center; width: 100%; padding: var(--e-1) 0 var(--e-3); color: var(--riel-sobre-activo); --logo-punto: var(--amarillo-400); }
 .marca-logo .ic-logo { width: 2.75rem; height: 2.75rem; }
-.presentacion { display: flex; align-items: center; gap: var(--e-3); margin: var(--e-6) 0 var(--e-5); color: var(--principal); }
-.presentacion .ic-logo { width: 3.5rem; height: 3.5rem; flex: none; }
 .marca-nombre { font-size: var(--t-3xl); font-weight: 800; letter-spacing: var(--tracking-titulo); line-height: 1; }
-.presentacion small { display: block; margin-top: var(--e-1); }
 @media (max-width: 48rem) { .marca-logo { display: none; } }
+
+/* ---------- Pantallas de acceso (ingreso, invitación, código) ---------- */
+.acceso { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: 100vh; }
+.acceso-marca { position: relative; display: flex; align-items: center; padding: var(--e-12) var(--e-10); overflow: hidden; color: #fff; --logo-punto: var(--amarillo-400);
+  background: radial-gradient(120% 90% at 0% 0%, var(--patio-600) 0%, var(--patio-700) 45%, var(--patio-800) 100%); }
+.acceso-marca::after { content: ""; position: absolute; right: 2.5rem; bottom: 2.5rem; width: 16rem; height: 16rem; opacity: .09; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M29 40H8V8h32v32h-3' fill='none' stroke='white' stroke-width='6'/%3E%3C/svg%3E") center / contain no-repeat; }
+.acceso-centro { position: relative; z-index: 1; max-width: 30rem; margin-inline: auto; }
+.acceso-marca .ic-logo { width: 5rem; height: 5rem; margin-bottom: var(--e-5); }
+.acceso-marca .marca-nombre { margin: 0; font-size: 4.5rem; color: #fff; }
+.acceso-lema { margin: var(--e-3) 0 var(--e-8); font-size: var(--t-xl); line-height: var(--interlineado-ajustado); color: var(--sobre-marca-suave); }
+.acceso-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-4); font-size: var(--t-lg); }
+.acceso-lista li { display: flex; align-items: center; gap: var(--e-3); }
+.acceso-lista li::before { content: ""; flex: none; width: .75rem; height: .75rem; border-radius: var(--r-pildora); background: var(--amarillo-400); box-shadow: 0 0 0 .3rem color-mix(in srgb, var(--amarillo-400) 25%, transparent); }
+.acceso .area { display: flex; align-items: center; justify-content: center; padding: var(--e-8) var(--e-6); }
+.acceso main { max-width: 26rem; padding: 0; margin: 0; }
+.acceso h1 { font-family: var(--fuente-titular); font-size: var(--t-3xl); margin-bottom: var(--e-5); }
+.acceso form.tarjeta { padding: var(--e-6); box-shadow: var(--sombra-2); }
+.acceso form.tarjeta input:not([type=checkbox]) { min-height: 2.9rem; }
+.acceso form.tarjeta .boton { width: 100%; min-height: 3.1rem; font-size: var(--t-base); }
+.acceso form.tarjeta .boton:hover { filter: brightness(1.1); }
+@media (max-width: 56rem) {
+  .acceso { grid-template-columns: minmax(0, 1fr); }
+  .acceso-marca { padding: var(--e-6) var(--e-5); }
+  .acceso-marca::after, .acceso-lista, .acceso-lema { display: none; }
+  .acceso-centro { display: flex; align-items: center; gap: var(--e-3); margin: 0; }
+  .acceso-marca .ic-logo { width: 2.5rem; height: 2.5rem; margin: 0; }
+  .acceso-marca .marca-nombre { font-size: var(--t-2xl); }
+  .acceso .area { align-items: flex-start; padding: var(--e-6) var(--e-4) var(--e-8); }
+}

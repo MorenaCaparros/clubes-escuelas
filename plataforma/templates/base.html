@@ -15,7 +15,21 @@
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
-  <div class="{% if institucion %}app{% endif %}">
+  <div class="{% if institucion %}app{% elif not user.is_authenticated %}acceso{% endif %}">
+  {% if not user.is_authenticated %}
+  <aside class="acceso-marca">
+    <div class="acceso-centro">
+      <svg class="ic-logo" aria-hidden="true"><use href="{% static 'iconos.svg' %}#patio"></use></svg>
+      <p class="marca-nombre">{{ nombre_app }}</p>
+      <p class="acceso-lema">El patio común de tu escuela o club.</p>
+      <ul class="acceso-lista">
+        <li>Cuotas y comprobantes, sin vueltas</li>
+        <li>Asistencia y avisos directo al celular</li>
+        <li>Turnos, entrevistas y certificados en un solo lugar</li>
+      </ul>
+    </div>
+  </aside>
+  {% endif %}
   {% if institucion %}
   {% with seccion=request.resolver_match.url_name %}
   <nav class="riel" aria-label="Secciones">
@@ -53,9 +67,6 @@
     <main>
       {% if user.lectura_voz %}<p><button type="button" class="boton suave" id="escuchar" hidden>Escuchar esta pantalla</button> <span id="estado-voz" role="status"></span></p>{% endif %}
       {% for m in messages %}<p class="{% if m.tags == 'error' %}aviso{% else %}nota{% endif %}" role="status">{{ m }}</p>{% endfor %}
-      {% if not user.is_authenticated %}
-      <div class="presentacion"><svg class="ic-logo" aria-hidden="true"><use href="{% static 'iconos.svg' %}#patio"></use></svg><div><span class="marca-nombre">{{ nombre_app }}</span><small>Cuotas, asistencia y avisos de tu escuela o club.</small></div></div>
-      {% endif %}
       <div id="contenido">{% block contenido %}{% endblock %}</div>
     </main>
   </div>
