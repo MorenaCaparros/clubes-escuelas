@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Turnos{% endblock %}
+{% block contenido %}
+<h1>Turnos</h1>
+<div class="grupo">
+  {% if puede.gestionar_turnos %}<a class="boton" href="{% url 'turno_nuevo' %}">Nuevo turno</a>{% endif %}
+  {% if puede.gestionar_cuotas %}<a class="boton suave" href="{% url 'creditos' %}">Paquetes y compras</a>{% endif %}
+  {% if puede.gestionar_cuotas %}<a class="boton suave" href="{% url 'actividades' %}">Actividades y créditos incluidos</a>{% endif %}
+  {% if puede.configurar %}<a class="boton suave" href="{% url 'turnos_reglas' %}">Reglas</a>{% endif %}
+</div>
+<ul class="lista tarjeta">{% for t in turnos %}
+  <li><span><a href="{% url 'turno' t.pk %}">{{ t.actividad }}</a> <small><time>{{ t.inicio|date:"D d/m H:i" }}</time></small></span>
+  {% if t.cancelado %}<span class="etiqueta vencida">cancelado</span>{% else %}<span class="etiqueta">{{ t.ocupados }} de {{ t.cupo }}</span>{% endif %}</li>
+{% empty %}<li>No hay turnos próximos.</li>{% endfor %}</ul>
+{% endblock %}

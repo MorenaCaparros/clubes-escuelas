@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Certificados{% endblock %}
+{% block contenido %}
+<h1>Certificados</h1>
+{% for p, certificados, documentos in personas %}
+<section class="tarjeta" aria-labelledby="t-p{{ p.pk }}"><h2 id="t-p{{ p.pk }}">{{ p.nombre }}</h2>
+  <p><a class="boton" href="{% url 'certificado_pedir' p.pk %}">Pedir certificado para {{ p.nombre }}</a></p>
+  <ul class="lista">{% for c in certificados %}
+    <li><span><a href="{% url 'certificado' c.pk %}">{{ c.tipo }}</a> <small><time>{{ c.pedido|date:"d/m/Y" }}</time></small></span><span class="etiqueta{% if c.estado == 'emitido' %} pagada{% elif c.estado == 'pedido' %} revision{% else %} vencida{% endif %}">{{ c.get_estado_display }}</span></li>
+  {% empty %}<li>Todavía no pediste ninguno.</li>{% endfor %}</ul>
+  {% if documentos %}<h3>Documentos guardados</h3>
+  <ul class="lista">{% for d in documentos %}<li><a href="{% url 'documento_archivo' d.pk %}">{{ d.titulo }}</a></li>{% endfor %}</ul>
+  <p><small>Son copias para tenerlas a mano. No reemplazan al original: el título secundario digital se descarga de Mi Argentina.</small></p>{% endif %}
+</section>
+{% empty %}<p>No hay nadie a tu cargo.</p>
+{% endfor %}
+{% endblock %}

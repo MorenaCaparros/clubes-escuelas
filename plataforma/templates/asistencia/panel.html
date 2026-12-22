@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}Asistencia{% endblock %}
+{% block contenido %}
+<h1>Asistencia de hoy</h1>
+{% if idos %}
+<section class="aviso" role="alert"><b>Estaban y ahora figuran ausentes:</b>
+  <ul>{% for m in idos %}<li>{{ m.persona }}: {{ m.toma.actividad }}, {{ m.toma.momento }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+<div class="grupo">
+  {% if puede.asistencia_de_todas %}<a class="boton suave" href="{% url 'faltas' %}">Avisos de falta para revisar ({{ para_revisar }})</a>{% endif %}
+  {% if puede.gestionar_cuotas %}<a class="boton suave" href="{% url 'actividades' %}">Actividades y docentes</a>{% endif %}
+</div>
+<ul class="lista tarjeta">{% for a, momentos in filas %}
+  <li><span><a href="{% url 'toma' a.pk %}">{{ a }}</a><br><small>{% if momentos %}Ya se tomó: {{ momentos|join:", " }}{% else %}Sin lista todavía{% endif %}</small></span>
+  <a class="boton suave" href="{% url 'toma' a.pk %}">Pasar lista</a></li>
+{% empty %}<li>No tenés actividades asignadas.</li>{% endfor %}</ul>
+{% endblock %}

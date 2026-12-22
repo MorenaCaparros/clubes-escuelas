@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load pesos %}
+{% block titulo %}Cuotas{% endblock %}
+{% block contenido %}
+<h1>Cuotas</h1>
+{% for c in cambios %}
+<p class="nota">Cambió el precio de <b>{{ c.actividad }}</b>: de {{ c.anterior|pesos }} a {{ c.nuevo|pesos }} por mes, desde el {{ c.fecha|date:"d/m" }}. Las cuotas que ya tenías no cambian.</p>
+{% endfor %}
+<ul class="lista tarjeta">{% for f in filas %}
+  <li><span><a href="{% url 'cuota' f.cuota.pk %}">{{ f.cuota.inscripcion.actividad }}, {{ f.cuota.periodo|date:"F" }}</a> <small>{{ f.cuota.inscripcion.persona.nombre }} · vence <time>{{ f.cuota.vence|date:"d/m" }}</time></small></span>
+  <span class="grupo"><span class="mono">{{ f.importe|pesos }}</span><span class="etiqueta {{ f.estado }}">{{ f.estado|nombre_estado }}</span></span></li>
+{% empty %}<li>No hay cuotas cargadas.</li>{% endfor %}</ul>
+{% endblock %}

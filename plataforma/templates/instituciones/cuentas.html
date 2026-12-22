@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Cuentas{% endblock %}
+{% block contenido %}
+<h1>Cuentas</h1>
+<form method="post" action="{% url 'invitar' %}" class="tarjeta">{% csrf_token %}
+  <h2>Invitar a alguien del equipo</h2>
+  <label for="rol">Rol</label>
+  <select name="rol" id="rol"><option value="docente">Docente o profe</option><option value="preceptor">Preceptor</option><option value="administracion">Administración</option><option value="direccion">Dirección</option></select>
+  <button class="boton">Crear enlace de invitación</button>
+</form>
+<ul class="lista tarjeta">{% for m in miembros %}
+  <li><span>{{ m.usuario.get_username }} <small>{{ m.get_rol_display }}{% if not m.activa %} · dada de baja{% endif %}</small></span>
+  {% if m.activa and m.pk != request.membresia.pk %}<form method="post" action="{% url 'cuenta_baja' m.pk %}">{% csrf_token %}<button class="boton suave">Dar de baja a {{ m.usuario.get_username }}</button></form>{% endif %}</li>
+{% endfor %}</ul>
+{% endblock %}

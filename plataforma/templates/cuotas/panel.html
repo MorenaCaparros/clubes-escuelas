@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load pesos %}
+{% block titulo %}Cuotas{% endblock %}
+{% block contenido %}
+<h1>Cuotas de {{ elegido|date:"F Y" }}</h1>
+<div class="grupo">
+  {% for m in meses %}<a class="boton suave" href="?mes={{ m|date:'Y-m-d' }}"{% if m == elegido %} aria-current="page"{% endif %}>{{ m|date:"F" }}</a>{% endfor %}
+</div>
+<div class="grupo">
+  <form method="post" action="{% url 'generar' %}">{% csrf_token %}<input type="hidden" name="mes" value="{{ elegido|date:'Y-m-d' }}"><button class="boton">Generar las cuotas de {{ elegido|date:"F" }}</button></form>
+  {% if 'comprobantes' in institucion.modulos %}<a class="boton suave" href="{% url 'revision' %}">Comprobantes para revisar</a>{% endif %}
+  <a class="boton suave" href="{% url 'actividades' %}">Actividades y precios</a>
+  <a class="boton suave" href="{% url 'promociones' %}">Promociones</a>
+  {% if puede.configurar %}<a class="boton suave" href="{% url 'reglas' %}">Cómo se cobra</a>{% endif %}
+</div>
+<div class="bloques cuatro">
+  <div class="bloque menta"><span class="cifra">{{ cuenta.pagada }}</span>pagadas</div>
+  <div class="bloque ambar"><span class="cifra">{{ cuenta.revision }}</span>en revisión</div>
+  <div class="bloque rosa"><span class="cifra">{{ cuenta.vencida }}</span>vencidas</div>
+  <div class="bloque lila"><span class="cifra">{{ cuenta.pendiente }}</span>por pagar</div>
+</div>
+<ul class="lista tarjeta">{% for f in filas %}
+  <li><span><a href="{% url 'cuota' f.cuota.pk %}">{{ f.cuota.inscripcion.persona }}</a> <small>{{ f.cuota.inscripcion.actividad }}</small></span>
+  <span class="grupo"><span class="mono">{{ f.importe|pesos }}</span><span class="etiqueta {{ f.estado }}">{{ f.estado|nombre_estado }}</span></span></li>
+{% empty %}<li>No hay cuotas de este mes. Generalas con el botón de arriba.</li>{% endfor %}</ul>
+{% endblock %}

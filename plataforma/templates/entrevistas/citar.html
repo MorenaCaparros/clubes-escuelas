@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Citar a una familia{% endblock %}
+{% block contenido %}
+<h1>Citar a una familia</h1>
+<div class="tarjeta"><p><time>{{ horario.inicio|date:"l d/m, H:i" }}</time> · {{ horario.minutos }} minutos</p><p>Con {{ horario.con_quien }}{% if horario.lugar %} · {{ horario.lugar }}{% endif %}</p></div>
+<form method="post" class="tarjeta">{% csrf_token %}
+  <label for="persona">Por quién es</label>
+  <select id="persona" name="persona" required>{% for p in personas %}<option value="{{ p.pk }}">{{ p.apellido }}, {{ p.nombre }}</option>{% endfor %}</select>
+  <label for="motivo">Motivo (la familia lo va a leer)</label>
+  <textarea id="motivo" name="motivo" maxlength="300" rows="3"></textarea>
+  <p><small>Le llega un aviso a las cuentas de la familia. Pueden cancelarla si no pueden ir. La grabación sigue necesitando el permiso de las dos partes.</small></p>
+  <button class="boton">Citar</button>
+</form>
+{% endblock %}

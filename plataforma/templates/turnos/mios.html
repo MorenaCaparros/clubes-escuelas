@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Turnos{% endblock %}
+{% block contenido %}
+<h1>Turnos</h1>
+{% if saldos %}<section class="tarjeta" aria-labelledby="t-saldo"><h2 id="t-saldo">Créditos</h2>
+  <ul class="lista">{% for p, s in saldos %}<li><span>{{ p.nombre }}</span><b>{{ s }}</b></li>{% endfor %}</ul>
+  {% if ve_cuotas or request.membresia.rol == "familia" %}<p><a class="boton suave" href="{% url 'creditos' %}">Ver detalle y comprar</a></p>{% endif %}
+</section>{% endif %}
+{% if reservas %}<section class="tarjeta" aria-labelledby="t-mis"><h2 id="t-mis">Reservados</h2>
+  <ul class="lista">{% for r in reservas %}
+    <li><span><a href="{% url 'turno' r.turno_id %}">{{ r.turno.actividad }}</a> <small>{{ r.persona.nombre }} · <time>{{ r.turno.inicio|date:"D d/m H:i" }}</time></small></span><span class="etiqueta{% if r.estado == 'reservada' %} pagada{% else %} revision{% endif %}">{{ r.get_estado_display }}</span></li>
+  {% endfor %}</ul>
+</section>{% endif %}
+<section class="tarjeta" aria-labelledby="t-disp"><h2 id="t-disp">Próximas tres semanas</h2>
+  <ul class="lista">{% for t in turnos %}
+    <li><span><a href="{% url 'turno' t.pk %}">{{ t.actividad }}</a> <small><time>{{ t.inicio|date:"D d/m H:i" }}</time> · {{ t.creditos }} crédito{{ t.creditos|pluralize }}</small></span>
+    <span class="etiqueta">{% if t.ocupados >= t.cupo %}lleno{% else %}quedan lugares{% endif %}</span></li>
+  {% empty %}<li>No hay turnos publicados.</li>{% endfor %}</ul>
+</section>
+{% endblock %}

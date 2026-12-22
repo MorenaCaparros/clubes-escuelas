@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Reservar entrevista{% endblock %}
+{% block contenido %}
+<h1>Reservar entrevista</h1>
+<div class="tarjeta"><p><time>{{ horario.inicio|date:"l d/m, H:i" }}</time> · {{ horario.minutos }} minutos</p><p>Con {{ horario.con_quien }}{% if horario.lugar %} · {{ horario.lugar }}{% endif %}</p></div>
+<form method="post" class="tarjeta">{% csrf_token %}
+  <label for="persona">Por quién es</label>
+  <select id="persona" name="persona" required>{% for p in personas %}<option value="{{ p.pk }}">{{ p.nombre }} {{ p.apellido }}</option>{% endfor %}</select>
+  <label for="motivo">De qué querés hablar (opcional)</label>
+  <textarea id="motivo" name="motivo" maxlength="300" rows="3"></textarea>
+  <button class="boton">Reservar</button>
+</form>
+{% endblock %}

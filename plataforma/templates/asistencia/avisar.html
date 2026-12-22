@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}Avisar una falta{% endblock %}
+{% block contenido %}
+<h1>Falta de {{ persona.nombre }}</h1>
+<p>Sirve para avisar antes o justificar después. Lo que mandes lo ven preceptoría y dirección.</p>
+<form method="post" enctype="multipart/form-data" class="tarjeta" novalidate>{% csrf_token %}
+  {% if form.errors %}<p class="aviso" role="alert">Revisá los campos marcados.</p>{% endif %}
+  {{ form.as_div }}
+  <button class="boton">Enviar</button>
+</form>
+{% endblock %}

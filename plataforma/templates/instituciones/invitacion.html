@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}Invitación{% endblock %}
+{% block contenido %}
+{% if vencida %}<h1>Esta invitación ya no sirve</h1><p>Se usó o venció. Pedí una nueva a la institución.</p>
+{% else %}<h1>Sumarte a {{ invitacion.institucion }}</h1>
+{% if error %}<p class="aviso" role="alert">{{ error }}</p>{% endif %}
+<form method="post" class="tarjeta">{% csrf_token %}
+  {% if form %}{{ form.as_div }}{% else %}<p>Vas a sumar tu cuenta, {{ user.get_username }}.</p>{% endif %}
+  <button class="boton">Aceptar invitación</button>
+</form>{% endif %}
+{% endblock %}

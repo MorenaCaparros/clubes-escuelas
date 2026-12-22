@@ -1,0 +1,3 @@
+# Opcional: pasar a texto las entrevistas grabadas, en el propio servidor.
+faster-whisper>=1.2,<2
+av>=14,<17  # la 17 en adelante no funciona con faster-whisper 1.2

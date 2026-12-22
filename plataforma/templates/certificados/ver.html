@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load static %}
+{% block titulo %}{{ c.tipo }}{% endblock %}
+{% block contenido %}
+{% if c.estado == "emitido" %}
+<p class="no-imprimir"><button type="button" class="boton" id="imprimir" hidden>Imprimir o guardar como PDF</button></p>
+<article class="tarjeta certificado">
+  <p><b>{{ institucion }}</b></p>
+  <h1>{{ c.tipo }}</h1>
+  {{ c.texto|linebreaks }}
+  {% if c.para %}<p>Para ser presentado en {{ c.para }}.</p>{% endif %}
+  {% if c.aprobado_por %}<p class="firma">Firma y sello</p>
+    <p><small>Aprobado el <time>{{ c.resuelto|date:"d/m/Y H:i" }}</time>. Código {{ c.codigo }}.</small></p>
+  {% else %}<p><small>Emitido automáticamente el <time>{{ c.resuelto|date:"d/m/Y H:i" }}</time>. Código {{ c.codigo }}.</small></p>
+    {% if institucion.aclaracion_certificados %}<p><small>{{ institucion.aclaracion_certificados }}</small></p>{% endif %}{% endif %}
+</article>
+<script src="{% static 'js/imprimir.js' %}" defer></script>
+{% else %}
+<h1>{{ c.tipo }}</h1>
+<div class="tarjeta"><p>{{ c.persona.nombre }} · {{ c.get_estado_display }}</p>{% if c.motivo %}<p>Motivo: {{ c.motivo }}</p>{% endif %}</div>
+{% endif %}
+<p class="no-imprimir"><a href="{% url 'certificados' %}">Volver a certificados</a></p>
+{% endblock %}

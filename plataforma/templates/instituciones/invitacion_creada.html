@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block titulo %}Invitación{% endblock %}
+{% block contenido %}
+<h1>Invitación</h1>
+{% if error %}<p class="aviso" role="alert">{{ error }}</p>
+{% else %}<div class="tarjeta"><label for="enlace">Copiá este enlace y mandalo a la persona. Sirve una sola vez y vence en 7 días.</label>
+<p><input id="enlace" class="enlace-largo" readonly value="{{ enlace }}"></p></div>{% endif %}
+{% endblock %}

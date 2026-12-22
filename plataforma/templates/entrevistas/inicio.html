@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Entrevistas{% endblock %}
+{% block contenido %}
+<h1>Entrevistas</h1>
+{% if da %}<p class="grupo"><a class="boton" href="{% url 'horario_nuevo' %}">Publicar horarios</a>{% if puede.configurar %}<a class="boton suave" href="{% url 'entrevistas_reglas' %}">Reglas</a>{% endif %}</p>{% endif %}
+{% if proximas %}<section class="tarjeta" aria-labelledby="t-prox"><h2 id="t-prox">Próximas</h2>
+  <ul class="lista">{% for e in proximas %}
+    <li><span><a href="{% url 'entrevista' e.pk %}"><time>{{ e.horario.inicio|date:"D d/m H:i" }}</time></a> <small>{% if da %}por {{ e.persona }} · {% endif %}{{ e.horario.con_quien }}{% if not da %} · {{ e.persona.nombre }}{% endif %}</small></span></li>
+  {% endfor %}</ul>
+</section>{% endif %}
+<section class="tarjeta" aria-labelledby="t-libres"><h2 id="t-libres">{% if da %}Horarios sin reservar{% else %}Horarios disponibles{% endif %}</h2>
+  <ul class="lista">{% for h in libres %}
+    <li><span><time>{{ h.inicio|date:"D d/m H:i" }}</time> <small>{{ h.con_quien }} · {{ h.minutos }} min{% if h.lugar %} · {{ h.lugar }}{% endif %}</small></span>
+    {% if da %}<span class="grupo"><a class="boton suave" href="{% url 'entrevista_citar' h.pk %}">Citar a una familia<span class="saltar"> el {{ h.inicio|date:"d/m H:i" }}</span></a><form method="post" action="{% url 'horario_quitar' h.pk %}">{% csrf_token %}<button class="boton suave">Quitar<span class="saltar"> el del {{ h.inicio|date:"d/m H:i" }}</span></button></form></span>
+    {% elif request.membresia.rol == "familia" %}<a class="boton suave" href="{% url 'entrevista_pedir' h.pk %}">Reservar<span class="saltar"> el {{ h.inicio|date:"d/m H:i" }}</span></a>{% endif %}</li>
+  {% empty %}<li>No hay horarios publicados.</li>{% endfor %}</ul>
+</section>
+{% if anteriores %}<section class="tarjeta" aria-labelledby="t-ant"><h2 id="t-ant">Anteriores</h2>
+  <ul class="lista">{% for e in anteriores %}
+    <li><span><a href="{% url 'entrevista' e.pk %}"><time>{{ e.horario.inicio|date:"d/m/Y H:i" }}</time></a> <small>{{ e.persona }} · {{ e.horario.con_quien }}</small></span>{% if e.estado_transcripcion %}<span class="etiqueta">{{ e.get_estado_transcripcion_display }}</span>{% endif %}</li>
+  {% endfor %}</ul>
+</section>{% endif %}
+{% endblock %}

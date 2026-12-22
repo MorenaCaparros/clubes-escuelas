@@ -1,0 +1,245 @@
+"""Lo que pidió cada institución poder decidir: prorrateo, promociones, retención, docentes, citas."""
+
+from datetime import date, timedelta
+from io import StringIO
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
+from django.utils import timezone
+
+from asistencia.models import Docencia
+from certificados.models import Certificado
+from cuotas import reglas as calculo
+from cuotas import servicios as cuotas
+from cuotas.models import Actividad, Cuota, Inscripcion, Pago, Promocion, Reglas
+from entrevistas.models import Entrevista, Horario
+from notificaciones.models import Aviso
+from personas.models import Persona
+from turnos.models import Compra
+
+from .actual import activar
+from .models import Membresia
+from .tests import Base
+
+
+class Prorrateo(Base):
+    def test_proporcional_a_los_dias_que_quedan(self):
+        # Diciembre tiene 31 días: desde el 16 quedan 16.
+        self.assertEqual(calculo.proporcional(3100, date(2026, 12, 16), date(2026, 12, 31)), 1600)
+        self.assertEqual(calculo.proporcional(3100, date(2026, 12, 1), date(2026, 12, 31)), 3100)
+
+    def _inscribir_a_mitad(self, prorrateo):
+        with activar(self.a):
+            Reglas.objects.update(prorrateo=prorrateo)
+            nueva = Persona.objects.create(nombre="Nueva", apellido="Alta")
+            Inscripcion.objects.create(persona=nueva, actividad=self.datos_a["actividad"],
+                                       desde=date(2026, 12, 16))
+            cuotas.generar(date(2026, 12, 1))
+            return Cuota.objects.get(inscripcion__persona=nueva).base
+
+    def test_con_prorrateo_cobra_proporcional(self):
+        self.assertEqual(self._inscribir_a_mitad("dias"), 516)  # 1000 * 16 / 31
+
+    def test_sin_prorrateo_cobra_el_mes_entero(self):
+        self.assertEqual(self._inscribir_a_mitad(""), 1000)
+
+
+class Promociones(Base):
+    def setUp(self):
+        super().setUp()
+        with activar(self.a):  # la cuota de ejemplo trae un comprobante en revisión: se libera
+            Pago.objects.filter(cuota=self.datos_a["cuota"]).delete()
+
+    def test_por_fecha_se_aplica_sola_y_queda_en_la_cuota(self):
+        with activar(self.a):
+            Promocion.objects.create(nombre="Verano", porcentaje=20, desde=date(2027, 1, 1), hasta=date(2027, 2, 28))
+            cuotas.generar(date(2027, 1, 1))
+            cuota = Cuota.objects.get(periodo=date(2027, 1, 1), inscripcion=self.datos_a["inscripcion"])
+            self.assertEqual((cuota.promocion, cuota.descuento_promocion), ("Verano", 200))
+            self.assertEqual(calculo.importe(cuota, date(2027, 1, 8)), 800)
+            cuotas.generar(date(2027, 3, 1))
+            self.assertEqual(Cuota.objects.get(periodo=date(2027, 3, 1)).descuento_promocion, 0)
+
+    def test_con_codigo_lo_aplica_la_familia(self):
+        with activar(self.a):
+            Promocion.objects.create(nombre="Amigos", porcentaje=50, codigo="AMIGOS")
+            cuota = self.datos_a["cuota"]
+        self.entrar("familia")
+        self.client.post(f"/cuotas/{cuota.pk}/codigo/", {"codigo": " amigos "})
+        with activar(self.a):
+            self.assertEqual(Cuota.objects.get(pk=cuota.pk).descuento_promocion, 500)
+
+    def test_codigo_equivocado_o_vencido_no_sirve(self):
+        with activar(self.a):
+            Promocion.objects.create(nombre="Viejo", porcentaje=50, codigo="VIEJO",
+                                     hasta=date.today() - timedelta(days=1))
+            cuota = self.datos_a["cuota"]
+            for codigo in ("NOEXISTE", "VIEJO", self.datos_b["promocion"].codigo):
+                with self.assertRaises(cuotas.NoSePuede):
+                    cuotas.aplicar_codigo(cuota.pk, codigo)
+
+    def test_no_se_cambia_una_promocion_por_otra_peor(self):
+        with activar(self.a):
+            Promocion.objects.create(nombre="Grande", porcentaje=50, codigo="GRANDE")
+            Promocion.objects.create(nombre="Chica", porcentaje=10, codigo="CHICA")
+            cuota = self.datos_a["cuota"]
+            cuotas.aplicar_codigo(cuota.pk, "GRANDE")
+            with self.assertRaises(cuotas.NoSePuede):
+                cuotas.aplicar_codigo(cuota.pk, "CHICA")
+
+    def test_la_institucion_las_gestiona_y_la_familia_no(self):
+        self.entrar("administracion")
+        self.assertEqual(self.client.post("/cuotas/promociones/nueva/", {
+            "nombre": "Hermanos", "porcentaje": 15, "codigo": "hermanos", "activa": "on"}).status_code, 302)
+        with activar(self.a):
+            self.assertTrue(Promocion.objects.filter(codigo="HERMANOS").exists())
+        self.entrar("familia")
+        self.assertEqual(self.client.get("/cuotas/promociones/").status_code, 403)
+
+
+class Retencion(Base):
+    def _viejo(self, dias):
+        return timezone.now() - timedelta(days=dias)
+
+    def test_se_archiva_a_los_90_y_se_borra_al_ano(self):
+        with activar(self.a):
+            pago, compra = self.datos_a["pago"], self.datos_a["compra"]
+            Pago.objects.filter(pk=pago.pk).update(cargado=self._viejo(100), estado="aprobado")
+            Compra.objects.filter(pk=compra.pk).update(cargado=self._viejo(100), estado="aprobada")
+        call_command("depurar", stdout=StringIO())
+        with activar(self.a):
+            pago.refresh_from_db()
+            self.assertTrue(pago.archivado)
+            self.assertTrue(pago.archivo)  # se conserva
+            Pago.objects.filter(pk=pago.pk).update(cargado=self._viejo(400))
+        self.entrar("direccion")
+        self.assertEqual(self.client.get(f"/comprobantes/{pago.pk}/archivo/").status_code, 404)
+        call_command("depurar", stdout=StringIO())
+        with activar(self.a):
+            pago.refresh_from_db()
+            self.assertFalse(pago.archivo)
+            self.assertEqual(pago.importe, 1000)  # el registro queda
+
+    def test_el_plazo_lo_elige_cada_institucion(self):
+        self.a.dias_comprobantes = 200
+        self.a.save()
+        with activar(self.a):
+            Pago.objects.filter(pk=self.datos_a["pago"].pk).update(cargado=self._viejo(100))
+        call_command("depurar", stdout=StringIO())
+        with activar(self.a):
+            self.assertFalse(Pago.objects.get(pk=self.datos_a["pago"].pk).archivado)
+
+    def test_no_toca_lo_que_esta_en_revision_ni_a_la_otra_institucion(self):
+        with activar(self.a):
+            Pago.objects.filter(pk=self.datos_a["pago"].pk).update(cargado=self._viejo(500), estado="revision")
+        call_command("depurar", stdout=StringIO())
+        with activar(self.a):
+            self.assertFalse(Pago.objects.get(pk=self.datos_a["pago"].pk).archivado)
+        with activar(self.b):
+            self.assertFalse(Pago.objects.get(pk=self.datos_b["pago"].pk).archivado)
+
+    def test_certificados_se_ocultan_y_al_ano_se_borran(self):
+        with activar(self.a):
+            c = self.datos_a["certificado"]
+            Certificado.objects.filter(pk=c.pk).update(estado="emitido", resuelto=self._viejo(100))
+        self.entrar("direccion")
+        call_command("depurar", stdout=StringIO())
+        self.assertEqual(self.client.get(f"/certificados/{c.pk}/").status_code, 404)
+        with activar(self.a):
+            self.assertTrue(Certificado.objects.filter(pk=c.pk).exists())
+            Certificado.objects.filter(pk=c.pk).update(resuelto=self._viejo(400))
+        call_command("depurar", stdout=StringIO())
+        with activar(self.a):
+            self.assertFalse(Certificado.objects.filter(pk=c.pk).exists())
+
+
+class AclaracionDeCertificados(Base):
+    def _emitido(self):
+        with activar(self.a):
+            c = self.datos_a["certificado"]
+            Certificado.objects.filter(pk=c.pk).update(estado="emitido", texto="Texto", resuelto=timezone.now())
+        self.entrar("familia")
+        return self.client.get(f"/certificados/{c.pk}/")
+
+    def test_muestra_la_aclaracion_de_la_institucion(self):
+        self.a.aclaracion_certificados = "Se comprueba llamando a secretaría."
+        self.a.save()
+        self.assertContains(self._emitido(), "Se comprueba llamando a secretaría.")
+
+    def test_si_firman_a_mano_se_puede_dejar_vacia(self):
+        self.a.aclaracion_certificados = ""
+        self.a.save()
+        self.assertNotContains(self._emitido(), "sin firma")
+
+
+class DocentesComunican(Base):
+    def _enviar(self, actividad):
+        self.entrar("docente")
+        return self.client.post("/avisos/comunicar/", {"titulo": "Hoy no hay", "texto": "x", "actividad": actividad.pk})
+
+    def test_por_defecto_no(self):
+        self.assertEqual(self.client.get("/avisos/comunicar/").status_code, 302)
+        self.entrar("docente")
+        self.assertEqual(self.client.get("/avisos/comunicar/").status_code, 403)
+
+    def test_si_lo_define_la_direccion_solo_a_sus_actividades(self):
+        self.a.docentes_comunican = True
+        self.a.save()
+        self.assertEqual(self._enviar(self.datos_a["actividad"]).status_code, 302)
+        with activar(self.a):
+            ajena = Actividad.objects.create(nombre="Ajena", precio=1)
+        respuesta = self._enviar(ajena)
+        self.assertEqual(respuesta.status_code, 200)  # vuelve con el error
+        with activar(self.a):
+            self.assertEqual(Aviso.objects.filter(titulo="Nuevo comunicado").count() > 0, True)
+
+    def test_un_docente_no_puede_mandar_a_todas_las_familias(self):
+        self.a.docentes_comunican = True
+        self.a.save()
+        self.entrar("docente")
+        r = self.client.post("/avisos/comunicar/", {"titulo": "x", "texto": "x", "actividad": ""})
+        self.assertEqual(r.status_code, 200)
+
+
+class Citas(Base):
+    def _libre(self):
+        with activar(self.a):
+            docente = Membresia.objects.get(institucion=self.a, rol="docente")
+            Docencia.objects.get_or_create(actividad=self.datos_a["actividad"], membresia=docente)
+            return Horario.objects.create(membresia=docente, con_quien="Prof",
+                                          inicio=timezone.now() + timedelta(days=4))
+
+    def test_el_personal_cita_y_la_familia_lo_ve(self):
+        horario = self._libre()
+        self.entrar("docente")
+        r = self.client.post(f"/entrevistas/horarios/{horario.pk}/citar/",
+                             {"persona": self.datos_a["menor"].pk, "motivo": "Notas"})
+        self.assertEqual(r.status_code, 302)
+        with activar(self.a):
+            e = Entrevista.objects.get(horario=horario)
+            self.assertTrue(e.citada)
+            self.assertTrue(Aviso.objects.filter(usuario=self.cuentas_a["familia"], titulo="Te citaron a una entrevista").exists())
+        self.entrar("familia")
+        self.assertContains(self.client.get(f"/entrevistas/{e.pk}/"), "La pidió la institución")
+
+    def test_la_familia_puede_cancelar_una_citada(self):
+        horario = self._libre()
+        self.entrar("docente")
+        self.client.post(f"/entrevistas/horarios/{horario.pk}/citar/", {"persona": self.datos_a["menor"].pk})
+        with activar(self.a):
+            e = Entrevista.objects.get(horario=horario)
+        self.entrar("familia")
+        self.client.post(f"/entrevistas/{e.pk}/cancelar/")
+        with activar(self.a):
+            self.assertEqual(Entrevista.objects.get(pk=e.pk).estado, "cancelada")
+
+    def test_un_docente_no_cita_a_quien_no_cursa_con_el(self):
+        horario = self._libre()
+        self.entrar("docente")
+        r = self.client.post(f"/entrevistas/horarios/{horario.pk}/citar/", {"persona": self.datos_a["otro"].pk})
+        self.assertEqual(r.status_code, 404)
+
+    def test_la_familia_no_puede_citar(self):
+        horario = self._libre()
+        self.entrar("familia")
+        self.assertEqual(self.client.get(f"/entrevistas/horarios/{horario.pk}/citar/").status_code, 403)

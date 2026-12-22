@@ -1,0 +1,59 @@
+{% load static %}<!doctype html>
+<html lang="es-AR"{% if user.texto_grande %} data-texto="grande"{% endif %}{% if user.alto_contraste %} data-contraste="alto"{% endif %}{% if user.modo_simple %} data-simple{% endif %}{% if institucion %} style="--marca: {{ institucion.color }}"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Inicio{% endblock %}{% if institucion %} · {{ institucion }}{% endif %}</title>
+  <script src="{% static 'js/tema.js' %}"></script>
+  <link rel="manifest" href="{% url 'manifiesto' %}">
+  <link rel="apple-touch-icon" href="{% static 'iconos/icon-192.png' %}">
+  <meta name="theme-color" content="#1d1424">
+  <link rel="stylesheet" href="{% static 'tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'estilos.css' %}">
+  <script src="{% static 'js/voz.js' %}" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <div class="{% if institucion %}app{% endif %}">
+  {% if institucion %}
+  {% with seccion=request.resolver_match.url_name %}
+  <nav class="riel" aria-label="Secciones">
+    <a class="riel-item" href="{% url 'inicio' %}"{% if seccion == 'inicio' %} aria-current="page"{% endif %}><svg class="ic" aria-hidden="true"><use href="{% static 'iconos.svg' %}#inicio"></use></svg><span>Inicio</span></a>
+    {% if ve_cuotas %}<a class="riel-item" href="{% url 'cuotas' %}"{% if 'cuota' in seccion or seccion == 'revision' or 'actividad' in seccion or seccion == "reglas" or "promocion" in seccion %} aria-current="page"{% endif %}><svg class="ic" aria-hidden="true"><use href="{% static 'iconos.svg' %}#honorarios"></use></svg><span>Cuotas</span></a>{% endif %}
+    {% if ve_asistencia %}<a class="riel-item" href="{% url 'asistencia' %}"{% if seccion == 'asistencia' or seccion == 'toma' or 'falta' in seccion %} aria-current="page"{% endif %}><svg class="ic" aria-hidden="true"><use href="{% static 'iconos.svg' %}#agenda"></use></svg><span>Asistencia</span></a>{% endif %}
+    {% if ve_turnos %}<a class="riel-item" href="{% url 'turnos' %}"{% if 'turno' in seccion or seccion == 'creditos' or 'paquete' in seccion %} aria-current="page"{% endif %}><svg class="ic" aria-hidden="true"><use href="{% static 'iconos.svg' %}#plazos"></use></svg><span>Turnos</span></a>{% endif %}
+    {% if ve_certificados %}<a class="riel-item" href="{% url 'certificados' %}"{% if 'certificado' in seccion or 'tipo' in seccion %} aria-current="page"{% endif %}><svg class="ic" aria-hidden="true"><use href="{% static 'iconos.svg' %}#modelos"></use></svg><span>Certificados</span></a>{% endif %}
+    {% if ve_entrevistas %}<a class="riel-item" href="{% url 'entrevistas' %}"{% if 'entrevista' in seccion or 'horario' in seccion %} aria-current="page"{% endif %}><svg class="ic" aria-hidden="true"><use href="{% static 'iconos.svg' %}#causas"></use></svg><span>Entrevistas</span></a>{% endif %}
+    {% if ve_avisos %}<a class="riel-item" href="{% url 'avisos' %}"{% if seccion == 'avisos' or seccion == 'comunicar' or seccion == 'equipo' %} aria-current="page"{% endif %}><svg class="ic" aria-hidden="true"><use href="{% static 'iconos.svg' %}#consultas"></use></svg><span>Avisos{% if sin_leer %} ({{ sin_leer }}){% endif %}</span></a>{% endif %}
+    {% if puede.ver_personas %}<a class="riel-item" href="{% url 'personas' %}"{% if 'persona' in seccion %} aria-current="page"{% endif %}><svg class="ic" aria-hidden="true"><use href="{% static 'iconos.svg' %}#personas"></use></svg><span>Personas</span></a>{% endif %}
+    {% if puede.configurar %}<a class="riel-item no-simple" href="{% url 'sedes' %}"{% if 'sede' in seccion %} aria-current="page"{% endif %}><svg class="ic" aria-hidden="true"><use href="{% static 'iconos.svg' %}#estudio"></use></svg><span>Sedes</span></a>{% endif %}
+    {% if puede.invitar_personal %}<a class="riel-item no-simple" href="{% url 'cuentas' %}"{% if 'cuenta' in seccion %} aria-current="page"{% endif %}><svg class="ic" aria-hidden="true"><use href="{% static 'iconos.svg' %}#cuenta"></use></svg><span>Cuentas</span></a>{% endif %}
+    {% if puede.configurar %}<a class="riel-item no-simple" href="{% url 'configuracion' %}"{% if seccion == 'configuracion' %} aria-current="page"{% endif %}><svg class="ic" aria-hidden="true"><use href="{% static 'iconos.svg' %}#administrar"></use></svg><span>Ajustes</span></a>{% endif %}
+  </nav>
+  {% endwith %}
+  {% endif %}
+  <div class="area">
+    {% if user.is_authenticated %}
+    <header class="cima">
+      <div class="grupo">
+        {% for m in request.membresias %}{% if request.membresias|length > 1 %}
+        <form method="post" action="{% url 'elegir' m.institucion_id %}">{% csrf_token %}<button class="boton suave"{% if m.institucion_id == institucion.pk %} aria-pressed="true"{% endif %}>{{ m.institucion }}</button></form>
+        {% endif %}{% endfor %}
+      </div>
+      <div class="grupo">
+        <a class="boton suave" href="{% url 'preferencias' %}">Cómo ver la app</a>
+        <a class="boton suave" href="{% url 'seguridad' %}">Seguridad</a>
+        <button type="button" class="boton suave" id="cambiar-tema" aria-label="Cambiar a modo oscuro"><svg class="ic" aria-hidden="true"><use href="{% static 'iconos.svg' %}#luna"></use></svg></button>
+        <form method="post" action="{% url 'salir' %}">{% csrf_token %}<button class="boton suave">Salir</button></form>
+      </div>
+    </header>
+    {% endif %}
+    <main>
+      {% if user.lectura_voz %}<p><button type="button" class="boton suave" id="escuchar" hidden>Escuchar esta pantalla</button> <span id="estado-voz" role="status"></span></p>{% endif %}
+      {% for m in messages %}<p class="{% if m.tags == 'error' %}aviso{% else %}nota{% endif %}" role="status">{{ m }}</p>{% endfor %}
+      <div id="contenido">{% block contenido %}{% endblock %}</div>
+    </main>
+  </div>
+  </div>
+</body>
+</html>

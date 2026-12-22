@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% load pesos %}
+{% block titulo %}Créditos{% endblock %}
+{% block contenido %}
+<h1>{% if gestiona %}Paquetes y compras{% else %}Créditos{% endif %}</h1>
+{% if gestiona %}
+  {% for c in pendientes %}
+  <section class="tarjeta" aria-labelledby="c{{ c.pk }}"><h2 id="c{{ c.pk }}">{{ c.persona }}</h2>
+    <p>{{ c.nombre }} · debe ser <b class="mono">{{ c.importe|pesos }}</b> · <time>{{ c.cargado|date:"d/m H:i" }}</time></p>
+    {% if c.repetido %}<p class="aviso">Este mismo archivo ya se usó en otro pago. Revisalo con cuidado.</p>{% endif %}
+    {% if con_comprobantes %}<p><a href="{% url 'compra_archivo' c.pk %}">Ver comprobante</a></p>{% endif %}
+    <form method="post" action="{% url 'compra_resolver' c.pk %}" class="grupo">{% csrf_token %}
+      <button class="boton" name="decision" value="aprobar">Aprobar</button>
+      <label for="m{{ c.pk }}">Motivo si se rechaza</label><input id="m{{ c.pk }}" name="motivo" maxlength="200">
+      <button class="boton suave" name="decision" value="rechazar">Rechazar</button>
+    </form>
+  </section>
+  {% empty %}<p class="tarjeta">No hay compras para revisar.</p>{% endfor %}
+  <p><a class="boton" href="{% url 'paquete_nuevo' %}">Nuevo paquete</a></p>
+  <ul class="lista tarjeta">{% for p in paquetes %}
+    <li><span><a href="{% url 'paquete_editar' p.pk %}">{{ p }}</a> <small>{% if p.dias %}{{ p.dias }} días{% else %}no vencen{% endif %}{% if not p.activo %} · no se vende{% endif %}</small></span><span class="mono">{{ p.precio|pesos }}</span></li>
+  {% empty %}<li>No hay paquetes.</li>{% endfor %}</ul>
+  <p><small>Para cobrar en secretaría, entrá a la ficha de la persona y elegí «Vender créditos».</small></p>
+{% else %}
+  {% if datos_de_pago and con_comprobantes %}<p class="nota">{{ datos_de_pago|linebreaksbr }}</p>{% endif %}
+  {% for p, saldo, lotes, compras in personas %}
+  <section class="tarjeta" aria-labelledby="p{{ p.pk }}"><h2 id="p{{ p.pk }}">{{ p.nombre }} {{ p.apellido }}</h2>
+    <p><span class="cifra">{{ saldo }}</span> créditos disponibles</p>
+    <ul class="lista">{% for l in lotes %}<li><span>{{ l.restante }} · {{ l.origen }}</span><small>{% if l.vence %}vencen el <time>{{ l.vence|date:"d/m" }}</time>{% else %}no vencen{% endif %}</small></li>{% endfor %}</ul>
+    {% if compras %}<h2>Compras</h2><ul class="lista">{% for c in compras %}<li><span>{{ c.nombre }} <small><time>{{ c.cargado|date:"d/m" }}</time></small></span><span>{{ c.get_estado_display }}{% if c.motivo %}: {{ c.motivo }}{% endif %}</span></li>{% endfor %}</ul>{% endif %}
+    {% if con_comprobantes and hay_paquetes %}
+    <form method="post" action="{% url 'comprar' p.pk %}" enctype="multipart/form-data" class="formulario">{% csrf_token %}
+      <h2>Comprar para {{ p.nombre }}</h2>
+      {{ form.as_div }}
+      <button class="boton">Enviar comprobante</button>
+    </form>
+    {% endif %}
+  </section>
+  {% empty %}<p class="tarjeta">No hay nadie para mostrar.</p>{% endfor %}
+{% endif %}
+{% endblock %}

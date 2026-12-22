@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Turno{% endblock %}
+{% block contenido %}
+<h1>{{ turno.actividad }}</h1>
+<div class="tarjeta">
+  <p><time>{{ turno.inicio|date:"l d/m, H:i" }}</time> · {{ turno.minutos }} minutos · cuesta {{ turno.creditos }} crédito{{ turno.creditos|pluralize }}</p>
+  <p>{% if turno.cancelado %}Este turno se canceló.{% elif libres %}Quedan {{ libres }} lugar{{ libres|pluralize:"es" }}.{% else %}Está lleno.{% endif %}</p>
+  <p><small>Se reserva hasta {{ reglas.horas_reserva }} h antes. Se cancela sin perder el crédito hasta {{ reglas.horas_cancelacion }} h antes.</small></p>
+</div>
+{% for p, r, saldo in filas %}
+<section class="tarjeta" aria-labelledby="p{{ p.pk }}"><h2 id="p{{ p.pk }}">{{ p.nombre }}</h2>
+  <p>Créditos para este día: <b>{{ saldo }}</b>{% if r %} · {{ r.get_estado_display }}{% endif %}</p>
+  <div class="grupo">
+    {% if abierto and libres and saldo < turno.creditos and r.estado != "reservada" %}
+    <p>No le alcanzan los créditos.{% if request.membresia.rol == "familia" %} <a href="{% url 'creditos' %}">Comprar créditos</a>{% endif %}</p>
+    {% elif abierto and not r or abierto and r.estado == "espera" and libres %}
+    <form method="post" action="{% url 'reservar' turno.pk %}">{% csrf_token %}<input type="hidden" name="persona" value="{{ p.pk }}">
+      <button class="boton">{% if libres %}Reservar para {{ p.nombre }}{% else %}Anotar a {{ p.nombre }} en la espera{% endif %}</button></form>
+    {% endif %}
+    {% if r and not turno.cancelado %}
+    <form method="post" action="{% url 'reserva_cancelar' r.pk %}">{% csrf_token %}<button class="boton suave">Cancelar{% if r.estado == "reservada" and pierde_si_cancela %} (se pierde el crédito){% endif %}</button></form>
+    {% endif %}
+  </div>
+</section>
+{% empty %}<p class="tarjeta">Esta cuenta no puede reservar turnos.</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}Asistencia{% endblock %}
+{% block contenido %}
+<h1>Asistencia</h1>
+{% for p, marcas, avisos in personas %}
+<section class="tarjeta" aria-labelledby="a{{ p.pk }}"><h2 id="a{{ p.pk }}">{{ p.nombre }} {{ p.apellido }}</h2>
+  {% if p.pk in idos %}<p class="aviso">Hoy estaba y después figura ausente. Consultá con la institución.</p>{% endif %}
+  <ul class="lista">{% for m in marcas %}
+    <li><span><time>{{ m.toma.fecha|date:"d/m" }}</time> · {{ m.get_estado_display }} <small>{{ m.toma.actividad }}, {{ m.toma.momento }}</small></span><span class="etiqueta">{{ m.justificacion }}</span></li>
+  {% empty %}<li>No hay faltas registradas.</li>{% endfor %}</ul>
+  {% if avisos %}<h2>Avisos enviados</h2><ul class="lista">{% for a in avisos %}
+    <li><span><time>{{ a.desde|date:"d/m" }}</time>{% if a.hasta != a.desde %} al <time>{{ a.hasta|date:"d/m" }}</time>{% endif %} · {{ a.get_estado_display }}{% if a.respuesta %}: {{ a.respuesta }}{% endif %}</span>
+    {% if a.adjunto and puede_avisar %}<a href="{% url 'falta_adjunto' a.pk %}">Ver adjunto</a>{% endif %}</li>
+  {% endfor %}</ul>{% endif %}
+  {% if puede_avisar %}<p><a class="boton" href="{% url 'avisar_falta' p.pk %}">Avisar o justificar una falta de {{ p.nombre }}</a></p>{% endif %}
+</section>
+{% empty %}<p class="tarjeta">No hay nadie para mostrar.</p>{% endfor %}
+{% endblock %}

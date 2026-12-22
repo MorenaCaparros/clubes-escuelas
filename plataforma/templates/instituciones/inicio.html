@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load pesos %}
+{% block contenido %}
+<h1>{{ institucion }}</h1>
+{% if totales %}
+<div class="bloques">
+  <div class="bloque lila"><span class="cifra">{{ totales.integrantes }}</span>{{ institucion.palabra_integrantes }}</div>
+  <div class="bloque menta"><span class="cifra">{{ totales.cuentas }}</span>cuentas activas</div>
+  <div class="bloque ambar"><span class="cifra">{{ totales.sedes }}</span>sedes</div>
+</div>
+{% endif %}
+{% if para_pagar %}
+<section class="tarjeta" aria-labelledby="t-pagar"><h2 id="t-pagar">Para pagar</h2>
+  <ul class="lista">{% for c, monto, estado in para_pagar %}
+    <li><span><a href="{% url 'cuota' c.pk %}">{{ c.inscripcion.actividad }}, {{ c.periodo|date:"F" }}</a> <small>{{ c.inscripcion.persona.nombre }} · vence <time>{{ c.vence|date:"d/m" }}</time></small></span>
+    <span class="grupo"><span class="mono">{{ monto|pesos }}</span><span class="etiqueta {{ estado }}">{{ estado|nombre_estado }}</span></span></li>
+  {% endfor %}</ul>
+</section>
+{% endif %}
+{% if mios %}
+<section class="tarjeta" aria-labelledby="t-mios"><h2 id="t-mios">Mi familia</h2>
+  <ul class="lista">{% for p in mios %}<li><a href="{% url 'persona' p.pk %}">{{ p.nombre }} {{ p.apellido }}</a></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% if modulos_activos %}
+<nav class="botones-grandes" aria-label="Qué podés hacer">
+  {% for clave, m in modulos_activos %}<a class="boton suave" href="{% url 'modulo' clave %}">{{ m.nombre }}</a>{% endfor %}
+</nav>
+{% endif %}
+{% endblock %}

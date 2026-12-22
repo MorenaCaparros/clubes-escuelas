@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Pasar lista{% endblock %}
+{% block contenido %}
+<h1>{{ actividad }}</h1>
+<form method="get" class="grupo">
+  <label for="fecha">Día</label><input type="date" name="fecha" id="fecha" value="{{ fecha|date:'Y-m-d' }}">
+  <label for="momento">Momento</label><input name="momento" id="momento" value="{{ momento }}" maxlength="40" list="momentos">
+  <datalist id="momentos"><option value="Entrada"><option value="Segunda hora"><option value="Después del recreo"><option value="Salida">{% for m in momentos %}<option value="{{ m }}">{% endfor %}</datalist>
+  <button class="boton suave">Cambiar</button>
+</form>
+<form method="post">{% csrf_token %}
+  <input type="hidden" name="fecha" value="{{ fecha|date:'Y-m-d' }}"><input type="hidden" name="momento" value="{{ momento }}">
+  <p>Lista de <b>{{ momento }}</b>, <time>{{ fecha|date:"d/m/Y" }}</time>.</p>
+  {% for p, actual, aviso, antes in filas %}
+  <fieldset class="tarjeta marca"><legend>{{ p }}</legend>
+    {% if aviso %}<span class="etiqueta revision">avisó que faltaba</span>{% endif %}
+    {% if antes %}<span class="etiqueta pagada">ya estuvo hoy</span>{% endif %}
+    <div class="grupo">{% for valor, nombre in estados %}
+      <label class="opcion"><input type="radio" name="p{{ p.pk }}" value="{{ valor }}"{% if valor == actual %} checked{% endif %}> {{ nombre }}</label>
+    {% endfor %}</div>
+  </fieldset>
+  {% empty %}<p class="tarjeta">No hay personas inscriptas en esa fecha.</p>{% endfor %}
+  {% if filas %}<button class="boton">Guardar lista</button>{% endif %}
+</form>
+{% endblock %}

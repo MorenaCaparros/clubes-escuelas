@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}Avisos de falta{% endblock %}
+{% block contenido %}
+<h1>Avisos de falta para revisar</h1>
+{% for f in faltas %}
+<section class="tarjeta" aria-labelledby="f{{ f.pk }}">
+  <h2 id="f{{ f.pk }}">{{ f.persona }}</h2>
+  <p><time>{{ f.desde|date:"d/m" }}</time>{% if f.hasta != f.desde %} al <time>{{ f.hasta|date:"d/m" }}</time>{% endif %} · enviado el <time>{{ f.cargado|date:"d/m H:i" }}</time></p>
+  <p>{{ f.motivo }}</p>
+  {% if f.adjunto %}<p><a href="{% url 'falta_adjunto' f.pk %}">Ver adjunto</a></p>{% endif %}
+  <form method="post" action="{% url 'falta_resolver' f.pk %}" class="grupo">{% csrf_token %}
+    <button class="boton" name="decision" value="aceptar">Justificar</button>
+    <label for="r{{ f.pk }}">Respuesta (opcional)</label><input id="r{{ f.pk }}" name="respuesta" maxlength="200">
+    <button class="boton suave" name="decision" value="rechazar">No justificar</button>
+  </form>
+</section>
+{% empty %}<p class="tarjeta">No hay avisos esperando.</p>{% endfor %}
+{% endblock %}

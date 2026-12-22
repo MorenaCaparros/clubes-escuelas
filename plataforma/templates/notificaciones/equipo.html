@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load static %}
+{% block titulo %}Avisos en el celular{% endblock %}
+{% block contenido %}
+<h1>Avisos en el celular</h1>
+<section class="tarjeta" id="este-equipo" data-clave="{{ clave_publica }}" data-suscribir="{% url 'suscribir' %}" data-quitar="{% url 'quitar' %}">
+  {% csrf_token %}
+  <h2>Este equipo</h2>
+  <p id="estado-equipo" role="status">{% if configurado %}Revisando…{% else %}Los avisos al celular todavía no están configurados en el servidor.{% endif %}</p>
+  <div class="grupo">
+    <button type="button" class="boton" id="activar-avisos" hidden>Activar avisos</button>
+    <button type="button" class="boton suave" id="desactivar-avisos" hidden>Desactivar en este equipo</button>
+  </div>
+  <div id="instrucciones-iphone" hidden>
+    <p>En iPhone o iPad, los avisos funcionan solo con la app agregada al inicio:</p>
+    <ol><li>Abrí esta página en Safari.</li><li>Tocá Compartir.</li><li>Elegí «Agregar a inicio».</li><li>Abrí la app desde el ícono nuevo y volvé a esta pantalla.</li></ol>
+  </div>
+</section>
+<section class="tarjeta" aria-labelledby="t-instalar"><h2 id="t-instalar">Instalar la app</h2>
+  <p><b>Android o computadora:</b> en el menú de Chrome o Edge, «Instalar app».</p>
+  <p><b>iPhone o iPad:</b> en Safari, Compartir y «Agregar a inicio».</p>
+</section>
+{% if equipos %}
+<section class="tarjeta" aria-labelledby="t-equipos"><h2 id="t-equipos">Equipos con avisos</h2>
+  <ul class="lista">{% for e in equipos %}
+    <li><span>{{ e.equipo|default:"Equipo" }} <small>desde el {{ e.creada|date:"d/m/Y" }}</small></span>
+    <form method="post" action="{% url 'quitar' %}">{% csrf_token %}<input type="hidden" name="equipo" value="{{ e.pk }}"><button class="boton suave">Quitar</button></form></li>
+  {% endfor %}</ul>
+  <form method="post" action="{% url 'probar' %}">{% csrf_token %}<button class="boton suave">Mandar un aviso de prueba</button></form>
+</section>
+{% endif %}
+{% if configurado %}<script src="{% static 'js/avisos.js' %}" defer></script>{% endif %}
+{% endblock %}

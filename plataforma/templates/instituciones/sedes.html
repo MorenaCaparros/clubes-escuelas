@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block titulo %}Sedes{% endblock %}
+{% block contenido %}
+<h1>Sedes</h1>
+<p><a class="boton" href="{% url 'sede_nueva' %}">Nueva sede</a></p>
+<ul class="lista tarjeta">{% for s in sedes %}<li><span>{{ s.nombre }} <small>{{ s.direccion }}</small></span><a href="{% url 'sede_editar' s.pk %}">Editar {{ s.nombre }}</a></li>{% empty %}<li>Todavía no hay sedes.</li>{% endfor %}</ul>
+{% endblock %}

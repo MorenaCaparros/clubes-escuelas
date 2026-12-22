@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block titulo %}{{ persona.nombre }}{% endblock %}
+{% block contenido %}
+<h1>{{ persona.nombre }} {{ persona.apellido }}</h1>
+<div class="tarjeta">
+  <p>{% if persona.nacimiento %}Nació el <time>{{ persona.nacimiento|date:"d/m/Y" }}</time> ({{ persona.edad }} años).{% else %}Sin fecha de nacimiento cargada.{% endif %}</p>
+  {% if persona.egreso %}<p>Egresó el <time>{{ persona.egreso|date:"d/m/Y" }}</time>.</p>{% endif %}
+  {% if persona.documento %}<p>Documento {{ persona.documento }}</p>{% endif %}
+  {% if persona.sede %}<p>Sede: {{ persona.sede }}</p>{% endif %}
+  {% if puede.editar_personas %}<p><a class="boton suave" href="{% url 'persona_editar' persona.pk %}">Editar datos</a></p>{% endif %}
+</div>
+{% if 'turnos' in institucion.modulos and puede.gestionar_cuotas %}<p><a class="boton suave" href="{% url 'vender' persona.pk %}">Vender créditos</a></p>{% endif %}
+{% if 'cuotas' in institucion.modulos or 'asistencia' in institucion.modulos or 'turnos' in institucion.modulos %}
+<section class="tarjeta" aria-labelledby="t-insc"><h2 id="t-insc">Actividades</h2>
+  <ul class="lista">{% for i in inscripciones %}
+    <li><span>{{ i.actividad }} <small>desde <time>{{ i.desde|date:"d/m/Y" }}</time>{% if i.hasta %} hasta <time>{{ i.hasta|date:"d/m/Y" }}</time>{% endif %}</small></span>
+    {% if puede.editar_personas and not i.hasta %}<form method="post" action="{% url 'inscripcion_baja' i.pk %}">{% csrf_token %}<button class="boton suave">Dar de baja de {{ i.actividad }}</button></form>{% endif %}</li>
+  {% empty %}<li>Sin inscripciones.</li>{% endfor %}</ul>
+  {% if puede.editar_personas %}<p><a class="boton suave" href="{% url 'inscribir' persona.pk %}">Inscribir en una actividad</a></p>{% endif %}
+</section>
+{% endif %}
+{% if puede.ver_personas %}
+<section class="tarjeta" aria-labelledby="t-tutores"><h2 id="t-tutores">Quién está a cargo</h2>
+  <ul class="lista">{% for v in tutores %}
+    <li><span><a href="{% url 'persona' v.tutor_id %}">{{ v.tutor }}</a> <small>{{ v.relacion }}{% if v.puede_pagar %} · cuotas{% endif %}{% if v.puede_retirar %} · retira{% endif %}</small></span>
+    {% if puede.editar_personas %}<form method="post" action="{% url 'desvincular' v.pk %}">{% csrf_token %}<button class="boton suave">Quitar a {{ v.tutor.nombre }}</button></form>{% endif %}</li>
+  {% empty %}<li>Nadie cargado.</li>{% endfor %}</ul>
+  {% if puede.editar_personas %}<p><a class="boton suave" href="{% url 'vincular' persona.pk %}">Agregar tutor</a></p>{% endif %}
+</section>
+{% endif %}
+{% if 'certificados' in institucion.modulos and puede.gestionar_certificados %}
+<section class="tarjeta" aria-labelledby="t-docs"><h2 id="t-docs">Certificados y documentos</h2>
+  <ul class="lista">{% for d in persona.documentos.all %}
+    <li><a href="{% url 'documento_archivo' d.pk %}">{{ d.titulo }}</a>
+    <form method="post" action="{% url 'documento_borrar' d.pk %}">{% csrf_token %}<button class="boton suave">Borrar {{ d.titulo }}</button></form></li>
+  {% empty %}<li>Sin documentos guardados.</li>{% endfor %}</ul>
+  <p class="grupo"><a class="boton suave" href="{% url 'certificado_pedir' persona.pk %}">Emitir certificado</a><a class="boton suave" href="{% url 'documento_nuevo' persona.pk %}">Agregar título u otro documento</a></p>
+</section>
+{% endif %}
+{% if puede.invitar and not persona.usuario %}
+<section class="tarjeta" aria-labelledby="t-acceso"><h2 id="t-acceso">Acceso a la app</h2>
+  <form method="post" action="{% url 'invitar' %}" class="grupo">{% csrf_token %}
+    <input type="hidden" name="persona" value="{{ persona.pk }}">
+    <label for="rol">Entra como</label>
+    <select name="rol" id="rol"><option value="familia">Familia o socio adulto</option>{% if institucion.acceso_adolescentes %}<option value="adolescente">Adolescente</option>{% endif %}</select>
+    <button class="boton">Crear enlace de invitación</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

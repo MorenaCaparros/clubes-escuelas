@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Promociones{% endblock %}
+{% block contenido %}
+<h1>Promociones</h1>
+<p>Las decide cada institución. Con código, la familia lo escribe en su cuota; sin código, se aplica sola a las cuotas que se generen entre las dos fechas. Las cuotas ya generadas no cambian.</p>
+<p><a class="boton" href="{% url 'promocion_nueva' %}">Nueva promoción</a></p>
+<ul class="lista tarjeta">{% for p in promociones %}
+  <li><span><a href="{% url 'promocion_editar' p.pk %}">{{ p.nombre }}</a> · {{ p.porcentaje }} %{% if p.actividad %} · solo {{ p.actividad }}{% endif %}{% if not p.activa %} · <small>apagada</small>{% endif %}<br>
+    <small>{% if p.codigo %}Código <code>{{ p.codigo }}</code>{% else %}Se aplica sola{% endif %}{% if p.desde or p.hasta %} · {% if p.desde %}desde {{ p.desde|date:"d/m/Y" }}{% endif %} {% if p.hasta %}hasta {{ p.hasta|date:"d/m/Y" }}{% endif %}{% endif %}</small></span></li>
+{% empty %}<li>Todavía no hay promociones.</li>{% endfor %}</ul>
+<p><a href="{% url 'cuotas' %}">Volver a cuotas</a></p>
+{% endblock %}

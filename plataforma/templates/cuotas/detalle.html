@@ -1,0 +1,51 @@
+{% extends "base.html" %}{% load pesos %}
+{% block titulo %}Cuota{% endblock %}
+{% block contenido %}
+<h1>{{ cuota.inscripcion.actividad }}, {{ cuota.periodo|date:"F Y" }}</h1>
+<div class="tarjeta">
+  <p>{{ cuota.inscripcion.persona.nombre }} {{ cuota.inscripcion.persona.apellido }} · <span class="etiqueta {{ estado }}">{{ estado|nombre_estado }}</span></p>
+  <ul class="lista">
+    {% for concepto, monto in renglones %}<li><span>{{ concepto }}</span><span class="mono">{{ monto|pesos }}</span></li>{% endfor %}
+    <li><b>Total</b><b class="mono">{{ total|pesos }}</b></li>
+  </ul>
+  <p>Vence el <time>{{ cuota.vence|date:"d/m/Y" }}</time>.{% if abierta and cuota.anticipado_hasta %} El descuento por pago anticipado vale hasta el <time>{{ cuota.anticipado_hasta|date:"d/m" }}</time>.{% endif %}</p>
+</div>
+
+{% if cuota.pagos.all %}
+<section class="tarjeta" aria-labelledby="t-pagos"><h2 id="t-pagos">Pagos y comprobantes</h2>
+  <ul class="lista">{% for p in cuota.pagos.all %}
+    <li><span><time>{{ p.fecha|date:"d/m" }}</time> · <span class="mono">{{ p.importe|pesos }}</span> · {{ p.get_estado_display }}{% if p.motivo %}: {{ p.motivo }}{% endif %}</span>
+    {% if p.archivo and p.archivado %}<small>comprobante archivado</small>{% elif p.archivo and 'comprobantes' in institucion.modulos %}<a href="{% url 'pago_archivo' p.pk %}">Ver comprobante</a>{% elif not p.archivo %}<small>anotado en secretaría</small>{% endif %}</li>
+  {% endfor %}</ul>
+</section>
+{% endif %}
+
+{% if abierta and not cuota.descuento_promocion %}
+<section aria-labelledby="t-codigo"><h2 id="t-codigo">¿Tenés un código de promoción?</h2>
+  <form method="post" action="{% url 'cuota_codigo' cuota.pk %}" class="tarjeta">{% csrf_token %}
+    {{ codigo.as_div }}
+    <button class="boton suave">Aplicar código</button>
+  </form>
+</section>
+{% endif %}
+
+{% if abierta and comprobantes and not gestiona %}
+<section aria-labelledby="t-subir"><h2 id="t-subir">Mandar el comprobante</h2>
+  {% if datos_de_pago %}<p class="nota">{{ datos_de_pago|linebreaksbr }}</p>{% endif %}
+  <form method="post" action="{% url 'cuota_comprobante' cuota.pk %}" enctype="multipart/form-data" class="tarjeta">{% csrf_token %}
+    {{ comprobante.as_div }}
+    <button class="boton">Enviar comprobante</button>
+  </form>
+</section>
+{% endif %}
+
+{% if abierta and gestiona %}
+<section aria-labelledby="t-sec"><h2 id="t-sec">Anotar un pago hecho en secretaría</h2>
+  <form method="post" action="{% url 'cuota_pago' cuota.pk %}" class="tarjeta">{% csrf_token %}
+    {{ secretaria.as_div }}
+    <button class="boton">Anotar pago</button>
+  </form>
+  <form method="post" action="{% url 'cuota_anular' cuota.pk %}">{% csrf_token %}<button class="boton suave">Anular esta cuota</button></form>
+</section>
+{% endif %}
+{% endblock %}

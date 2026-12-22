@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Turno{% endblock %}
+{% block contenido %}
+<h1>{{ turno.actividad }}</h1>
+<p><time>{{ turno.inicio|date:"l d/m, H:i" }}</time> · cupo {{ turno.cupo }}{% if turno.cancelado %} · <span class="etiqueta vencida">cancelado</span>{% endif %}</p>
+<ul class="lista tarjeta">{% for r in reservas %}
+  <li><span>{{ r.persona }} <small>{{ r.get_estado_display }}{% if r.asistencia %} · {{ r.get_asistencia_display }}{% endif %}</small></span>
+  <span class="grupo">
+    {% if puede.tomar_asistencia and empezando and r.estado == "reservada" %}
+    <form method="post" action="{% url 'reserva_marcar' r.pk %}" class="grupo">{% csrf_token %}
+      <button class="boton suave" name="asistencia" value="vino" aria-label="Vino {{ r.persona }}">Vino</button>
+      <button class="boton suave" name="asistencia" value="falto" aria-label="Faltó {{ r.persona }}">Faltó</button>
+    </form>{% endif %}
+    {% if puede.gestionar_turnos and not r.asistencia %}<form method="post" action="{% url 'reserva_cancelar' r.pk %}">{% csrf_token %}<button class="boton suave" aria-label="Quitar a {{ r.persona }}">Quitar</button></form>{% endif %}
+  </span></li>
+{% empty %}<li>Nadie reservó todavía.</li>{% endfor %}</ul>
+{% if puede.gestionar_turnos and not turno.cancelado %}
+<form method="post" action="{% url 'turno_cancelar' turno.pk %}">{% csrf_token %}<button class="boton suave">Cancelar el turno y devolver los créditos</button></form>
+{% endif %}
+{% endblock %}

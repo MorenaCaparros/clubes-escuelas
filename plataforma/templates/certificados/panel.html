@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Certificados{% endblock %}
+{% block contenido %}
+<h1>Certificados</h1>
+<p class="grupo"><a class="boton suave" href="{% url 'tipos' %}">Qué certificados se ofrecen</a></p>
+<p>Para emitir uno o cargar un título, entrá a la ficha en <a href="{% url 'personas' %}">Personas</a>.</p>
+<section class="tarjeta" aria-labelledby="t-rev"><h2 id="t-rev">Para revisar</h2>
+  <ul class="lista">{% for c in pendientes %}
+    <li class="apilada"><span><b>{{ c.tipo }}</b> <small>{{ c.persona }} · pedido el <time>{{ c.pedido|date:"d/m" }}</time>{% if c.para %} · para {{ c.para }}{% endif %}</small></span>
+      <form method="post" action="{% url 'certificado_resolver' c.pk %}" class="grupo">{% csrf_token %}
+        <label for="motivo-{{ c.pk }}">Motivo, si se rechaza</label>
+        <input id="motivo-{{ c.pk }}" name="motivo" maxlength="200">
+        <button class="boton" name="decision" value="aprobar">Aprobar</button>
+        <button class="boton suave" name="decision" value="rechazar">Rechazar</button>
+      </form></li>
+  {% empty %}<li>Nada pendiente.</li>{% endfor %}</ul>
+</section>
+<section class="tarjeta" aria-labelledby="t-ult"><h2 id="t-ult">Últimos</h2>
+  <ul class="lista">{% for c in ultimos %}
+    <li><span><a href="{% url 'certificado' c.pk %}">{{ c.tipo }}</a> <small>{{ c.persona }} · <time>{{ c.resuelto|date:"d/m/Y" }}</time> · código {{ c.codigo }}</small></span><span class="etiqueta{% if c.estado == 'emitido' %} pagada{% else %} vencida{% endif %}">{{ c.get_estado_display }}</span></li>
+  {% empty %}<li>Todavía no se emitió ninguno.</li>{% endfor %}</ul>
+</section>
+{% endblock %}

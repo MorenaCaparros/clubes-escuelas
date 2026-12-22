@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Código de verificación{% endblock %}
+{% block contenido %}
+<h1>Código de verificación</h1>
+{% if error %}<p class="aviso" role="alert">{{ error }}</p>{% endif %}
+<form method="post" class="tarjeta">{% csrf_token %}
+  <div>
+    <label for="codigo">Código de la aplicación del teléfono</label>
+    <input type="text" name="codigo" id="codigo" autocomplete="one-time-code" inputmode="numeric" maxlength="30" required autofocus>
+    <p><small>También sirve un código de recuperación. Hora de este equipo: {{ hora|date:"H:i" }}.</small></p>
+  </div>
+  <button class="boton">Entrar</button>
+  <a class="boton suave" href="{% url 'ingresar' %}">Volver</a>
+</form>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load pesos %}
+{% block titulo %}Comprobantes{% endblock %}
+{% block contenido %}
+<h1>Comprobantes para revisar</h1>
+{% if compras %}<p class="nota">Hay {{ compras }} compra{{ compras|pluralize }} de créditos esperando. <a href="{% url 'creditos' %}">Revisarlas</a></p>{% endif %}
+{% for p in pagos %}
+<section class="tarjeta" aria-labelledby="p{{ p.pk }}">
+  <h2 id="p{{ p.pk }}">{{ p.cuota.inscripcion.persona }}</h2>
+  <p>{{ p.cuota.inscripcion.actividad }}, {{ p.cuota.periodo|date:"F" }} · debe ser <b class="mono">{{ p.importe|pesos }}</b> · enviado el <time>{{ p.cargado|date:"d/m H:i" }}</time></p>
+  {% if p.repetido %}<p class="aviso">Este mismo archivo ya se usó en otro pago. Revisalo con cuidado.</p>{% endif %}
+  <p><a href="{% url 'pago_archivo' p.pk %}">Ver comprobante</a></p>
+  <form method="post" action="{% url 'pago_resolver' p.pk %}" class="grupo">{% csrf_token %}
+    <button class="boton" name="decision" value="aprobar">Aprobar</button>
+    <label for="m{{ p.pk }}">Motivo si se rechaza</label>
+    <input id="m{{ p.pk }}" name="motivo" maxlength="200">
+    <button class="boton suave" name="decision" value="rechazar">Rechazar</button>
+  </form>
+</section>
+{% empty %}<p class="tarjeta">No hay comprobantes esperando.</p>{% endfor %}
+{% endblock %}

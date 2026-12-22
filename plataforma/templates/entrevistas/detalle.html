@@ -1,0 +1,67 @@
+{% extends "base.html" %}{% load static %}
+{% block titulo %}Entrevista{% endblock %}
+{% block contenido %}
+<h1>Entrevista por {{ e.persona.nombre }}</h1>
+<div class="tarjeta">
+  <p><time>{{ e.horario.inicio|date:"l d/m/Y, H:i" }}</time> · {{ e.horario.minutos }} minutos</p>
+  <p>Con {{ e.horario.con_quien }}{% if e.horario.lugar %} · {{ e.horario.lugar }}{% endif %}</p>
+  {% if e.citada %}<p><span class="etiqueta">La pidió la institución</span></p>{% endif %}
+  {% if e.motivo %}<p>Tema: {{ e.motivo }}</p>{% endif %}
+  {% if e.estado == "cancelada" %}<p><span class="etiqueta vencida">Cancelada</span></p>
+  {% else %}<form method="post" action="{% url 'entrevista_cancelar' e.pk %}">{% csrf_token %}<button class="boton suave">Cancelar entrevista</button></form>{% endif %}
+</div>
+
+{% if e.estado == "reservada" and reglas.grabacion %}
+<section class="tarjeta" aria-labelledby="t-permiso"><h2 id="t-permiso">Grabar la entrevista</h2>
+  <p>Solo se graba si la familia y quien entrevista dan permiso. Es para tenerla por escrito. No es obligatorio: sin permiso, la entrevista se hace igual.</p>
+  <ul>
+    <li>El audio se transcribe en el servidor de la plataforma, sin mandarlo a otras empresas.</li>
+    <li>{% if reglas.dias_audio %}El audio se borra {{ reglas.dias_audio }} días después, una vez transcripto.{% else %}El audio se borra apenas se transcribe.{% endif %} El texto queda guardado.</li>
+    <li>Lo pueden ver quien entrevista y dirección{% if reglas.familia_ve_transcripcion %}; la familia ve el texto{% endif %}.</li>
+    <li>Quien retire su permiso hace que se borren el audio y el texto.</li>
+    <li>Todas las personas presentes, también el chico o la chica si está, tienen que estar de acuerdo.</li>
+  </ul>
+  <ul class="lista">
+    <li><span>Familia</span><span class="etiqueta{% if e.permiso_familia %} pagada{% endif %}">{% if e.permiso_familia %}dio permiso{% else %}sin permiso{% endif %}</span></li>
+    <li><span>Quien entrevista</span><span class="etiqueta{% if e.permiso_profesional %} pagada{% endif %}">{% if e.permiso_profesional %}dio permiso{% else %}sin permiso{% endif %}</span></li>
+  </ul>
+  {% if lado %}<form method="post" action="{% url 'entrevista_permiso' e.pk %}">{% csrf_token %}
+    {% if mi_permiso %}<button class="boton suave" name="decision" value="retiro">Retirar mi permiso{% if e.audio or e.transcripcion %} y borrar lo grabado{% endif %}</button>
+    {% else %}<button class="boton" name="decision" value="acepto">Doy permiso para grabar</button>{% endif %}
+  </form>{% endif %}
+
+  {% if puede_grabar %}
+  <div class="formulario">
+    <div id="grabador" hidden>
+      <button type="button" class="boton" id="grabar">Empezar a grabar</button>
+      <span id="estado-grabacion" role="status"></span>
+    </div>
+    <form method="post" action="{% url 'entrevista_grabacion' e.pk %}" enctype="multipart/form-data" id="subir">{% csrf_token %}
+      <label for="audio">O subí un audio grabado con el teléfono</label>
+      <input type="file" id="audio" name="audio" accept="audio/*" required>
+      <button class="boton suave">Subir audio</button>
+    </form>
+  </div>
+  <script src="{% static 'js/grabar.js' %}" defer></script>
+  {% elif lado == "profesional" and e.con_permiso and not e.audio and not e.transcripcion %}<p>Se puede grabar desde el día de la entrevista.</p>{% endif %}
+</section>
+{% endif %}
+
+{% if e.estado_transcripcion %}
+<section class="tarjeta" aria-labelledby="t-texto"><h2 id="t-texto">Transcripción</h2>
+  {% if e.estado_transcripcion != "lista" %}<p>{{ e.get_estado_transcripcion_display }}.{% if not transcribe %} El servidor todavía no tiene instalada la transcripción.{% elif e.estado_transcripcion != "error" %} Volvé a entrar en unos minutos.{% endif %}</p>
+  {% elif not ve_texto %}<p>La institución no muestra la transcripción a las familias. Podés pedírsela.</p>
+  {% elif lado == "profesional" %}
+    <p>La hace una máquina: puede equivocarse y no distingue quién habla. Corregí lo que haga falta.</p>
+    <form method="post" action="{% url 'entrevista_texto' e.pk %}" class="formulario">{% csrf_token %}
+      <label for="transcripcion">Texto</label>
+      <textarea id="transcripcion" name="transcripcion" rows="14">{{ e.transcripcion }}</textarea>
+      <button class="boton">Guardar correcciones</button>
+    </form>
+  {% else %}<p>Hecha por una máquina: puede tener errores.</p>{{ e.transcripcion|linebreaks }}{% endif %}
+  {% if e.audio and lado != "familia" %}<p><a href="{% url 'entrevista_audio' e.pk %}">Escuchar el audio</a></p>{% endif %}
+  {% if lado == "profesional" %}<form method="post" action="{% url 'grabacion_borrar' e.pk %}">{% csrf_token %}<button class="boton suave">Borrar audio y texto</button></form>{% endif %}
+</section>
+{% endif %}
+<p><a href="{% url 'entrevistas' %}">Volver a entrevistas</a></p>
+{% endblock %}

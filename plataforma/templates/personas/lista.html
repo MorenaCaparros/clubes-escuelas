@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Personas{% endblock %}
+{% block contenido %}
+<h1>Personas</h1>
+<div class="grupo">
+  <form method="get" role="search" class="grupo"><label for="q">Buscar</label><input type="search" name="q" id="q" value="{{ q }}"><button class="boton suave">Buscar</button></form>
+  {% if puede.editar_personas %}<a class="boton" href="{% url 'persona_nueva' %}">Nueva persona</a>{% endif %}
+</div>
+<ul class="lista tarjeta">{% for p in personas %}
+  <li><a href="{% url 'persona' p.pk %}">{{ p }}</a><small>{% if p.es_integrante %}{{ institucion.palabra_integrante }}{% else %}adulto responsable{% endif %}{% if p.sede %} · {{ p.sede }}{% endif %}{% if not p.activa %} · inactiva{% endif %}</small></li>
+{% empty %}<li>No hay personas para mostrar.</li>{% endfor %}</ul>
+{% endblock %}

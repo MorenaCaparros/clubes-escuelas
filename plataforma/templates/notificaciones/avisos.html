@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Avisos{% endblock %}
+{% block contenido %}
+<h1>Avisos</h1>
+<div class="grupo">
+  <a class="boton suave" href="{% url 'equipo' %}">Recibirlos en este celular</a>
+  {% if puede.comunicar or puede.comunicar_grupo %}<a class="boton" href="{% url 'comunicar' %}">Nuevo comunicado</a>{% endif %}
+</div>
+<ul class="lista tarjeta">{% for a in avisos %}
+  <li class="apilada">
+    <span><b>{{ a.titulo }}</b>{% if not a.leido %} <span class="etiqueta revision">nuevo</span>{% endif %} <small><time>{{ a.creado|date:"d/m H:i" }}</time></small></span>
+    <span>{{ a.texto|linebreaksbr }}</span>
+    {% if a.url and a.url != "/avisos/" %}<a href="{{ a.url }}">Ver</a>{% endif %}
+  </li>
+{% empty %}<li>No tenés avisos.</li>{% endfor %}</ul>
+{% endblock %}

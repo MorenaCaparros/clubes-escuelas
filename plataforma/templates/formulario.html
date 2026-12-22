@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<h1>{{ titulo }}</h1>
+<form method="post" class="tarjeta" novalidate{% if con_archivo %} enctype="multipart/form-data"{% endif %}>{% csrf_token %}
+  {% if form.errors %}<p class="aviso" role="alert">Revisá los campos marcados.</p>{% endif %}
+  {{ form.as_div }}
+  <button class="boton">{{ boton }}</button>
+</form>
+{% endblock %}

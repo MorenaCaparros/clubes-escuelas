@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Tipos de certificado{% endblock %}
+{% block contenido %}
+<h1>Qué certificados se ofrecen</h1>
+<p><a class="boton" href="{% url 'tipo_nuevo' %}">Agregar certificado</a></p>
+<ul class="lista tarjeta">{% for t in tipos %}
+  <li><span><a href="{% url 'tipo_editar' t.pk %}">{{ t.nombre }}</a> <small>{% if t.sale_solo %}Sale solo{% else %}Lo aprueba una persona{% endif %}{% if not t.activo %} · no se ofrece{% endif %}</small></span></li>
+{% endfor %}</ul>
+<p><a href="{% url 'certificados' %}">Volver a certificados</a></p>
+{% endblock %}

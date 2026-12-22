@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Pedir certificado{% endblock %}
+{% block contenido %}
+<h1>Certificado para {{ persona.nombre }}</h1>
+<form method="post" class="tarjeta" novalidate>{% csrf_token %}
+  {% for e in form.non_field_errors %}<p class="aviso" role="alert">{{ e }}</p>{% endfor %}
+  {{ form.tipo.as_field_group }}{{ form.para.as_field_group }}
+  <button class="boton">Pedir</button>
+</form>
+{% endblock %}

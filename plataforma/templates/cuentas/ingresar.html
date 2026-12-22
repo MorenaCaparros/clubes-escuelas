@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Ingresar{% endblock %}
+{% block contenido %}
+<h1>Ingresar</h1>
+<form method="post" class="tarjeta">{% csrf_token %}
+  {{ form.as_div }}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="boton">Ingresar</button>
+</form>
+{% endblock %}

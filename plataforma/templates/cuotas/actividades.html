@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load pesos %}
+{% block titulo %}Actividades{% endblock %}
+{% block contenido %}
+<h1>Actividades y precios</h1>
+<p><a class="boton" href="{% url 'actividad_nueva' %}">Nueva actividad</a></p>
+<ul class="lista tarjeta">{% for a in actividades %}
+  <li><span><a href="{% url 'actividad_editar' a.pk %}">{{ a.nombre }}</a>{% if a.sede %} <small>{{ a.sede }}</small>{% endif %}{% if not a.activa %} <small>· no se dicta</small>{% endif %}{% if a.descripcion %}<br><small>{{ a.descripcion }}</small>{% endif %}</span><span class="grupo">{% if 'cuotas' in institucion.modulos %}<span class="mono">{{ a.precio|pesos }} por mes</span>{% endif %}{% if 'turnos' in institucion.modulos %}<a class="boton suave" href="{% url 'incluidos' a.pk %}">Créditos incluidos en {{ a.nombre }}</a>{% endif %}{% if 'asistencia' in institucion.modulos %}<a class="boton suave" href="{% url 'docentes' a.pk %}">Docentes de {{ a.nombre }}</a>{% endif %}</span></li>
+{% empty %}<li>Todavía no cargaste actividades.</li>{% endfor %}</ul>
+{% endblock %}
