@@ -29,4 +29,4 @@ Abrir http://127.0.0.1:8000. Pruebas: `.venv/bin/python manage.py test`.
 La primera vez hay que crear `plataforma/.env` (no se sube a git):
 `PLAT_DEBUG=1`, `PLAT_DB_NAME=plataforma`, `PLAT_DB_PASSWORD=...`, `PLAT_DB_PORT=5433`.
 
-Solo datos inventados. No está lista para publicarse.
+Para publicar con HTTPS ver `docs/publicar.md`. Solo datos inventados.

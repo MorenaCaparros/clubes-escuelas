@@ -1,0 +1,8 @@
+.venv
+.env
+acceso-local.txt
+privado
+estaticos
+__pycache__
+*.pyc
+db.sqlite3

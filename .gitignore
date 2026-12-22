@@ -5,3 +5,4 @@ acceso-local.txt
 privado/
 db.sqlite3
 .DS_Store
+estaticos/
