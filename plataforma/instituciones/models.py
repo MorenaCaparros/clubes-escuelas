@@ -56,6 +56,10 @@ class Institucion(models.Model):
         "cuántos días antes del vencimiento", default=3,
         validators=[MinValueValidator(1), MaxValueValidator(15)],
         help_text="Cambiarlo vale para los próximos avisos, no para los ya enviados.")
+    dias_pendientes = models.PositiveSmallIntegerField(
+        "cuántos días antes mostrar tareas y exámenes en el inicio", default=3,
+        validators=[MinValueValidator(1), MaxValueValidator(30)],
+        help_text="En la pantalla de tareas se ve todo lo que viene; en el inicio, solo lo que está por llegar.")
     asistente_ia = models.BooleanField(
         "el asistente puede usar inteligencia artificial", default=False,
         help_text="Sin esto, el asistente responde con guías y consultas propias. Con esto, lo que no entienda se "

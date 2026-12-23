@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "personas",
     "cuotas",
     "asistencia",
+    "tareas",
     "notificaciones",
     "turnos",
     "certificados",

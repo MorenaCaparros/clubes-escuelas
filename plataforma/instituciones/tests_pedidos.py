@@ -294,7 +294,7 @@ class RecordatorioDeCuotas(Base):
         datos = {"nombre": self.a.nombre, "tipo": self.a.tipo, "color": self.a.color,
                  "palabra_integrante": "alumno", "palabra_integrantes": "alumnos", "edad_minima": 13,
                  "dias_comprobantes": 90, "dias_certificados": 90, "aclaracion_certificados": "",
-                 "elegidos": self.a.modulos, "recordar_cuotas": "on", "dias_recordatorio": 5}
+                 "elegidos": self.a.modulos, "recordar_cuotas": "on", "dias_recordatorio": 5, "dias_pendientes": 3}
         self.client.post("/configuracion/", datos)
         self.a.refresh_from_db()
         self.assertTrue(self.a.recordar_cuotas)

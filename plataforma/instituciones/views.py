@@ -10,6 +10,7 @@ from comun.vistas import formulario, requiere
 from cuotas import reglas as calculo
 from cuotas.servicios import cuotas_con_datos, personas_que_paga
 from personas.models import Persona, personas_visibles
+from tareas.servicios import de_la_familia
 
 from .actual import activar
 from .forms import ConfiguracionForm, CuentaForm, SedeForm
@@ -27,12 +28,37 @@ def inicio(request):
             "cuentas": Membresia.objects.filter(institucion=request.institucion, activa=True).count(),
             "sedes": Sede.objects.count(),
         }
-    elif "cuotas" in request.institucion.modulos and request.membresia.rol == "familia":
-        hoy = timezone.localdate()
+    elif request.membresia.rol in ("familia", "adolescente"):
+        return _inicio_de_familia(request, contexto)
+    return render(request, "instituciones/inicio.html", contexto)
+
+
+# (módulo, texto del botón, pantalla, ícono). Los primeros son lo que más se mira; el resto va en «Otras cosas».
+ACCESOS = [("asistencia", "Asistencia", "asistencia", "agenda"),
+           ("cuotas", "Qué tengo que pagar", "cuotas", "honorarios"),
+           ("turnos", "Turnos disponibles", "turnos", "plazos"),
+           ("tareas", "Tareas y exámenes", "tareas", "tareas")]
+OTROS = [("avisos", "Avisos", "avisos", "consultas"), ("entrevistas", "Entrevistas", "entrevistas", "causas"),
+         ("certificados", "Certificados", "certificados", "modelos"), ("asistente", "Asistente", "asistente", "buscar")]
+
+
+def _inicio_de_familia(request, contexto):
+    """Pensado para quien no usa mucha tecnología: botones grandes, lo que viene y después los chicos."""
+    hoy = timezone.localdate()
+    modulos, rol = request.institucion.modulos, request.membresia.rol
+
+    def visibles(lista):
+        return [(t, p, i) for m, t, p, i in lista if m in modulos and not (m == "cuotas" and rol == "adolescente")]
+
+    contexto["accesos"], contexto["otros"] = visibles(ACCESOS), visibles(OTROS)
+    if "tareas" in modulos:
+        contexto["proximos"] = de_la_familia(list(contexto["mios"].filter(es_integrante=True)), hoy,
+                                             request.institucion.dias_pendientes)
+    if "cuotas" in modulos and rol == "familia":
         suyas = cuotas_con_datos().filter(inscripcion__persona__in=personas_que_paga(request), anulada=False)
         contexto["para_pagar"] = [(c, calculo.importe(c, hoy), c.estado(hoy)) for c in reversed(list(suyas))
                                   if c.estado(hoy) in ("pendiente", "vencida")]
-    return render(request, "instituciones/inicio.html", contexto)
+    return render(request, "instituciones/inicio_familia.html", contexto)
 
 
 @require_POST

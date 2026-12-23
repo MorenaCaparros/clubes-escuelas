@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Tareas y exámenes{% endblock %}
+{% block contenido %}
+<h1>Tareas y exámenes</h1>
+{% for persona, cosas in por_persona %}
+<section class="tarjeta" aria-labelledby="p{{ persona.pk }}"><h2 id="p{{ persona.pk }}">{{ persona.nombre }}</h2>
+  <ul class="lista">{% for c in cosas %}
+    <li><span><strong>{{ c.titulo }}</strong> <small>{{ c.actividad.nombre }}{% if c.detalle %} · {{ c.detalle }}{% endif %}</small></span>
+    <span class="grupo"><time datetime="{{ c.fecha|date:'Y-m-d' }}">{{ c.fecha|date:"D d/m" }}</time><span class="etiqueta {% if c.tipo == 'examen' %}vencida{% else %}pendiente{% endif %}">{{ c.get_tipo_display }}</span></span></li>
+  {% endfor %}</ul>
+</section>
+{% empty %}<p class="tarjeta">No hay tareas ni exámenes pendientes.</p>{% endfor %}
+{% endblock %}

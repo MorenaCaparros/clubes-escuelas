@@ -13,6 +13,7 @@ from cuotas.models import Actividad, CambioDePrecio, Cuota, Inscripcion, Pago, P
 from entrevistas.models import Entrevista, Horario, ReglasEntrevistas
 from notificaciones.models import Aviso, Comunicado
 from personas.models import Persona, Vinculo
+from tareas.models import Pendiente
 from turnos.models import Compra, Incluidos, Lote, Paquete, Reserva, ReglasTurnos, Turno, Uso
 
 from .actual import SinInstitucion, activar
@@ -27,7 +28,7 @@ CLAVE = "una-clave-larga-de-prueba"
 def armar(nombre, sufijo):
     inst = Institucion.objects.create(
         nombre=nombre, tipo="club", modulos=["cuotas", "comprobantes", "asistencia", "avisos", "turnos",
-                                           "certificados", "entrevistas"])
+                                           "certificados", "entrevistas", "tareas"])
     cuentas = {}
     for rol in ("direccion", "administracion", "preceptor", "docente", "familia", "adolescente"):
         cuentas[rol] = Usuario.objects.create_user(f"{rol}-{sufijo}", password=CLAVE)
@@ -79,6 +80,7 @@ def armar(nombre, sufijo):
             archivo=SimpleUploadedFile("t.pdf", f"%PDF-{sufijo}".encode()))
         ReglasEntrevistas.objects.create(grabacion=True)
         direccion = Membresia.objects.get(institucion=inst, rol="direccion")
+        datos["pendiente"] = Pendiente.objects.create(actividad=datos["actividad"], titulo=f"Examen {sufijo}", fecha=date.today())
         datos["horario"] = Horario.objects.create(membresia=direccion, con_quien=f"Con {sufijo}",
                                                   inicio=timezone.now() + timedelta(days=3))
         datos["entrevista"] = Entrevista.objects.create(
@@ -129,7 +131,7 @@ class Aislamiento(Base):
             Sede, Persona, Vinculo, Actividad, CambioDePrecio, Inscripcion, Cuota, Pago, Reglas, Promocion,
             Docencia, Toma, Marca, AvisoDeFalta, Aviso, Comunicado,
             Turno, Reserva, Paquete, Compra, Lote, Uso, Incluidos, ReglasTurnos,
-            Tipo, Certificado, Documento, Horario, Entrevista, ReglasEntrevistas)] + [
+            Pendiente, Tipo, Certificado, Documento, Horario, Entrevista, ReglasEntrevistas)] + [
             list(Membresia.objects.filter(institucion=self.b).values()),
             list(Institucion.objects.filter(pk=self.b.pk).values()),
             Invitacion.objects.filter(institucion=self.b).count(),
@@ -140,7 +142,7 @@ class Aislamiento(Base):
             "certificado": d["certificado"].pk, "certificado_resolver": d["certificado"].pk,
             "certificado_pedir": d["menor"].pk, "tipo_editar": d["tipo"].pk, "documento_nuevo": d["menor"].pk,
             "documento_archivo": d["documento"].pk, "documento_borrar": d["documento"].pk,
-            "horario_quitar": d["horario"].pk, "entrevista_pedir": d["horario"].pk,
+            "tarea_quitar": d["pendiente"].pk, "horario_quitar": d["horario"].pk, "entrevista_pedir": d["horario"].pk,
             "entrevista": d["entrevista"].pk, "entrevista_cancelar": d["entrevista"].pk,
             "entrevista_permiso": d["entrevista"].pk, "entrevista_grabacion": d["entrevista"].pk,
             "grabacion_borrar": d["entrevista"].pk, "entrevista_audio": d["entrevista"].pk,
@@ -280,7 +282,7 @@ class Configuracion(Base):
         self.entrar("direccion")
         datos = {"nombre": "Institucion A", "tipo": "club", "color": "#14603f", "edad_minima": 13,
                  "palabra_integrante": "socio", "palabra_integrantes": "socios", "elegidos": [],
-                 "dias_comprobantes": 90, "dias_certificados": 90, "dias_recordatorio": 3}
+                 "dias_comprobantes": 90, "dias_certificados": 90, "dias_recordatorio": 3, "dias_pendientes": 3}
         return self.client.post("/configuracion/", {**datos, **cambios})
 
     def test_apagar_un_modulo_lo_saca_del_menu_y_lo_cierra(self):

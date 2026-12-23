@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load static pesos %}
+{% block contenido %}
+<h1>{{ institucion }}</h1>
+{% if accesos %}
+<nav class="accesos" aria-label="Qué querés ver">
+  {% for texto, pantalla, icono in accesos %}<a class="acceso" href="{% url pantalla %}"><svg class="ic" aria-hidden="true"><use href="{% static 'iconos.svg' %}#{{ icono }}"></use></svg><span>{{ texto }}</span></a>{% endfor %}
+</nav>
+{% endif %}
+{% if proximos %}
+<section class="tarjeta" aria-labelledby="t-prox"><h2 id="t-prox">Para los próximos días</h2>
+  <ul class="lista">{% for persona, cosas in proximos %}{% for c in cosas %}
+    <li><span><strong>{{ persona.nombre }}</strong>: {{ c.titulo }} <small>{{ c.actividad.nombre }}</small></span>
+    <span class="grupo"><time datetime="{{ c.fecha|date:'Y-m-d' }}">{{ c.fecha|date:"D d/m" }}</time><span class="etiqueta {% if c.tipo == 'examen' %}vencida{% else %}pendiente{% endif %}">{{ c.get_tipo_display }}</span></span></li>
+  {% endfor %}{% endfor %}</ul>
+</section>
+{% endif %}
+{% if para_pagar %}
+<section class="tarjeta" aria-labelledby="t-pagar"><h2 id="t-pagar">Para pagar</h2>
+  <ul class="lista">{% for c, monto, estado in para_pagar %}
+    <li><span><a href="{% url 'cuota' c.pk %}">{{ c.inscripcion.actividad }}, {{ c.periodo|date:"F" }}</a> <small>{{ c.inscripcion.persona.nombre }} · vence <time>{{ c.vence|date:"d/m" }}</time></small></span>
+    <span class="grupo"><span class="mono">{{ monto|pesos }}</span><span class="etiqueta {{ estado }}">{{ estado|nombre_estado }}</span></span></li>
+  {% endfor %}</ul>
+</section>
+{% endif %}
+{% if mios %}
+<section class="tarjeta" aria-labelledby="t-mios"><h2 id="t-mios">{% if mios|length > 1 %}Elegí a quién ver{% else %}Mi ficha{% endif %}</h2>
+  <div class="chicos">{% for p in mios %}<a class="chico" href="{% url 'persona' p.pk %}"><span class="inicial" aria-hidden="true">{{ p.nombre|slice:":1" }}</span>{{ p.nombre }}</a>{% endfor %}</div>
+</section>
+{% endif %}
+{% if otros %}
+<details class="otros"><summary>Otras cosas</summary>
+  <div class="botones-grandes">{% for texto, pantalla, icono in otros %}<a class="boton suave" href="{% url pantalla %}">{{ texto }}</a>{% endfor %}</div>
+</details>
+{% endif %}
+{% endblock %}

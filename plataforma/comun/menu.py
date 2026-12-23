@@ -17,6 +17,7 @@ ITEMS = [
      lambda s: "certificado" in s or "tipo" in s, False),
     ("entrevistas", "entrevistas", "causas", "Entrevistas", lambda c: c["ve_entrevistas"],
      lambda s: "entrevista" in s or "horario" in s, False),
+    ("tareas", "tareas", "tareas", "Tareas", lambda c: c["ve_tareas"], lambda s: s.startswith("tarea"), False),
     ("avisos", "avisos", "consultas", "Avisos", lambda c: c["ve_avisos"],
      lambda s: s in ("avisos", "comunicar", "equipo"), False),
     ("asistente", "asistente", "buscar", "Asistente", lambda c: c["ve_asistente"], lambda s: s == "asistente", False),
@@ -30,8 +31,8 @@ ITEMS = [
 
 # Lo que queda siempre a mano en el celular, según el rol. Lo demás va en «Más».
 PRIORIDAD = {
-    "familia": ["inicio", "cuotas", "asistencia", "avisos"],
-    "adolescente": ["inicio", "asistencia", "avisos", "asistente"],
+    "familia": ["inicio", "asistencia", "cuotas", "tareas", "turnos"],
+    "adolescente": ["inicio", "asistencia", "tareas", "avisos"],
     "docente": ["inicio", "asistencia", "avisos", "asistente"],
     "preceptor": ["inicio", "asistencia", "avisos", "personas"],
     "administracion": ["inicio", "cuotas", "personas", "avisos"],

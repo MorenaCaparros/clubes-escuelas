@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Tareas y exámenes{% endblock %}
+{% block contenido %}
+<h1>Tareas y exámenes</h1>
+<p><a class="boton" href="{% url 'tarea_nueva' %}">Cargar uno nuevo</a></p>
+<section class="tarjeta" aria-labelledby="t-prox"><h2 id="t-prox">Lo que viene</h2>
+  <ul class="lista">{% for c in cosas %}
+    <li><span><strong>{{ c.titulo }}</strong> <small>{{ c.actividad.nombre }}</small></span>
+    <span class="grupo"><time datetime="{{ c.fecha|date:'Y-m-d' }}">{{ c.fecha|date:"D d/m" }}</time><span class="etiqueta {% if c.tipo == 'examen' %}vencida{% else %}pendiente{% endif %}">{{ c.get_tipo_display }}</span>
+      <form method="post" action="{% url 'tarea_quitar' c.pk %}">{% csrf_token %}<button class="boton suave">Quitar</button></form></span></li>
+  {% empty %}<li>Todavía no cargaste nada.</li>{% endfor %}</ul>
+</section>
+{% endblock %}

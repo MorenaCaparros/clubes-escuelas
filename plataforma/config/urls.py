@@ -9,6 +9,7 @@ urlpatterns = [
     path("personas/", include("personas.urls")),
     path("", include("cuotas.urls")),
     path("", include("asistencia.urls")),
+    path("", include("tareas.urls")),
     path("", include("notificaciones.urls")),
     path("", include("turnos.urls")),
     path("", include("certificados.urls")),
