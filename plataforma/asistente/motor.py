@@ -214,21 +214,24 @@ def preguntas_frecuentes(ctx, pregunta):
 # --- sugerencias y cierre -------------------------------------------------------------------
 
 def sugerencias(ctx):
-    if ctx.rol == "familia":
-        base = ["¿Cuántas faltas tiene?", "¿Cuánto debo?", "¿Cómo subo un comprobante?", "¿Cómo aviso una falta?"]
-    elif ctx.rol == "adolescente":
-        base = ["¿Cuántas faltas tengo?", "¿En qué actividades estoy?", "¿Cómo veo la app más grande?"]
-    elif ctx.rol in ("administracion",):
-        base = ["¿Cómo genero las cuotas?", "¿Cómo creo una promoción?", "¿Cómo reviso los comprobantes?"]
-    else:
-        base = ["¿Quiénes vienen hoy?", "¿Cómo paso lista?", "¿Cómo mando un comunicado?"]
-    # Solo las que el rol puede usar de verdad.
-    return [s for s in base if _util(ctx, s)]
-
-
-def _util(ctx, pregunta):
-    r = responder(ctx, pregunta, usar_ia=False, _sugerencia=True)
-    return r["origen"] != "nada"
+    """Botones de ejemplo según el rol y los módulos. No consulta la base: cada pantalla ya hace bastantes."""
+    cuotas, asistencia = ctx.tiene("cuotas"), ctx.tiene("asistencia")
+    personal_asistencia = asistencia and "tomar_asistencia" in ctx.permisos
+    candidatas = [
+        ("¿Cuántas faltas tiene?", ctx.rol == "familia" and asistencia),
+        ("¿Cuántas faltas tengo?", ctx.rol == "adolescente" and asistencia),
+        ("¿Cuánto debo?", ctx.rol == "familia" and cuotas),
+        ("¿Cómo subo un comprobante?", ctx.rol == "familia" and ctx.tiene("comprobantes")),
+        ("¿Cómo aviso una falta?", ctx.rol == "familia" and asistencia),
+        ("¿En qué actividades estoy?", ctx.rol == "adolescente" and (asistencia or cuotas)),
+        ("¿Quiénes vienen hoy?", personal_asistencia),
+        ("¿Cómo paso lista?", personal_asistencia),
+        ("¿Cómo mando un comunicado?", ctx.tiene("avisos") and bool({"comunicar", "comunicar_grupo"} & set(ctx.permisos))),
+        ("¿Cómo genero las cuotas?", cuotas and "gestionar_cuotas" in ctx.permisos),
+        ("¿Cómo creo una promoción?", cuotas and "gestionar_cuotas" in ctx.permisos),
+        ("¿Cómo veo la app más grande?", True),
+    ]
+    return [texto for texto, ok in candidatas if ok][:4]
 
 
 def _nombra_a_alguien(ctx, pregunta):
@@ -236,7 +239,7 @@ def _nombra_a_alguien(ctx, pregunta):
     return bool(nombradas(pregunta, personas.distinct()))
 
 
-def responder(ctx, pregunta, usar_ia=True, _sugerencia=False):
+def responder(ctx, pregunta, usar_ia=True):
     pregunta = (pregunta or "").strip()[:300]
     if not pregunta:
         return respuesta("Escribí o dictá tu consulta.", "nada")
@@ -252,8 +255,6 @@ def responder(ctx, pregunta, usar_ia=True, _sugerencia=False):
     frecuente = preguntas_frecuentes(ctx, pregunta)
     if frecuente:
         return frecuente
-    if _sugerencia:
-        return respuesta("", "nada")
     if usar_ia and ia.disponible(ctx):
         return ia.responder(ctx, pregunta)
     return respuesta("No encontré una respuesta para eso. Probá con una de estas preguntas, o escribila con otras palabras.",
