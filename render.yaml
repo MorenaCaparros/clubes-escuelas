@@ -5,6 +5,7 @@ services:
     dockerContext: plataforma
     dockerfilePath: plataforma/Dockerfile
     plan: free
+    region: virginia  # lo más cerca de la base (Supabase us-east-1): cada pantalla hace varias consultas
     healthCheckPath: /ingresar/
     envVars:
       - key: PLAT_SECRET_KEY

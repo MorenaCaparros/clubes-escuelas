@@ -31,3 +31,16 @@ Con HTTPS se pueden probar los avisos al celular, el micrófono de las entrevist
 
 ## Pendiente de verificar en un celular
 Avisos push, micrófono en una entrevista, instalación en iPhone (Compartir > Agregar a inicio).
+
+
+## Mover todo a la misma región (más rápido)
+
+Cada pantalla hace varias consultas a la base. Si el servidor y la base están lejos, cada una tarda ~170 ms.
+Render no tiene São Paulo; lo más cerca es **Virginia**, así que la base va en **us-east-1**.
+
+1. Supabase: proyecto nuevo, región **East US (N. Virginia)**. Copiar el *Session pooler* (puerto 5432).
+2. Render: servicio nuevo desde el mismo repositorio, región **Virginia** (el `render.yaml` ya la indica).
+3. Cargar las variables (`PLAT_DB_HOST`, `PLAT_DB_USER`, `PLAT_DB_PASSWORD`, VAPID, tareas, etc.).
+4. Cuando abra, cargar los datos: `./contra_supabase.sh datos_demo` (con `PLAT_PERMITIR_DEMO=1`) o `crear_institucion`.
+5. Actualizar en GitHub los secretos `SITIO_URL` (dirección nueva) y repetir `TAREAS_CLAVE` si cambió.
+6. Los avisos al celular y la instalación hay que volver a hacerlos: la dirección es otra.
