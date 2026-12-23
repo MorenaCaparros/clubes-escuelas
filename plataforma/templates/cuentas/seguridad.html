@@ -3,7 +3,7 @@
 {% block contenido %}
 <h1>Verificación en dos pasos</h1>
 {% if obligatorio and not activo %}
-<p class="aviso" role="alert">Para dirección y administración es obligatoria. Activala para seguir usando la plataforma.</p>
+<p class="info" role="status">Un paso más: dirección y administración tienen que activar la verificación en dos pasos para seguir. Lleva dos minutos y se hace una sola vez.</p>
 {% endif %}
 
 {% if codigos %}

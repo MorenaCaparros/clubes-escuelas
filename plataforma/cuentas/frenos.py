@@ -140,6 +140,6 @@ def exige_segundo_paso(usuario):
     """Dirección y administración (en cualquier institución) no pueden seguir sin el segundo paso."""
     from instituciones.models import Membresia
 
-    return settings.DOBLE_FACTOR_OBLIGATORIO and Membresia.objects.filter(
+    return settings.SEGUNDO_PASO_DISPONIBLE and settings.DOBLE_FACTOR_OBLIGATORIO and Membresia.objects.filter(
         usuario=usuario, activa=True, rol__in=("direccion", "administracion"),
     ).exists()

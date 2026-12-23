@@ -1,6 +1,8 @@
 """Guías paso a paso. Los textos de los botones son los de las pantallas reales: si se cambia una
 pantalla, hay que cambiar acá. `claves` son las palabras con las que alguien puede pedirla."""
 
+from django.conf import settings
+
 GUIAS = [
     {"id": "comprobante", "titulo": "Mandar el comprobante de un pago", "modulo": "comprobantes", "roles": {"familia"},
      "claves": "comprobante subir subo subi cargar cargo enviar envio mandar mando foto pague pago transferencia recibo",
@@ -83,6 +85,7 @@ GUIAS = [
                "Guardá los cambios."],
      "enlaces": [("Cómo ver la app", "preferencias")]},
     {"id": "seguridad", "titulo": "Activar la verificación en dos pasos", "modulo": None, "roles": None,
+     "ajuste": "SEGUNDO_PASO_DISPONIBLE",
      "claves": "seguridad dos pasos verificacion codigo autenticador clave contrasena proteger",
      "pasos": ["Tocá «Seguridad» arriba.", "Escaneá el código QR con una app de autenticación.",
                "Escribí el código de 6 números que te muestra la app.",
@@ -92,6 +95,8 @@ GUIAS = [
 
 
 def disponible(guia, ctx):
+    if guia.get("ajuste") and not getattr(settings, guia["ajuste"], False):
+        return False
     if guia.get("modulo") and not ctx.tiene(guia["modulo"]):
         return False
     if guia.get("roles") and ctx.rol not in guia["roles"]:

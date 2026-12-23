@@ -126,4 +126,8 @@
     <path d="M29 40H8V8h32v32h-3" fill="none" stroke="currentColor" stroke-width="6"/>
     <circle cx="24" cy="24" r="6" fill="var(--logo-punto, currentColor)"/>
   </symbol>
+
+  <symbol id="mas" viewBox="0 0 24 24">
+    <circle cx="5" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="19" cy="12" r="1.9" fill="currentColor"/>
+  </symbol>
 </svg>

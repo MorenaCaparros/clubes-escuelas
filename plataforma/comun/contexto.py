@@ -3,14 +3,18 @@ from django.conf import settings
 from instituciones.modulos import DE_PAGOS, MODULOS, SIN_PAGOS
 from notificaciones.models import Aviso
 
+from .menu import construir
+
 
 def institucion(request):
     inst = getattr(request, "institucion", None)
     if inst is None:
-        return {"nombre_app": settings.NOMBRE_APP}
+        return {"nombre_app": settings.NOMBRE_APP,
+                "segundo_paso_visible": settings.SEGUNDO_PASO_DISPONIBLE or getattr(request.user, "segundo_activo", False)}
     ve_pagos = request.membresia.rol not in SIN_PAGOS
-    return {
+    datos = {
         "nombre_app": settings.NOMBRE_APP,
+        "segundo_paso_visible": settings.SEGUNDO_PASO_DISPONIBLE or request.user.segundo_activo,
         "institucion": inst,
         "ve_asistencia": "asistencia" in inst.modulos and request.membresia.rol != "administracion",
         "ve_turnos": "turnos" in inst.modulos,
@@ -29,3 +33,5 @@ def institucion(request):
                            and not (clave == "certificados" and request.membresia.rol in ("preceptor", "docente"))
                            and not (clave == "entrevistas" and request.membresia.rol == "adolescente")],
     }
+    datos.update(construir(request, datos))
+    return datos

@@ -9,6 +9,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.signals import user_login_failed
 from django.contrib.auth.views import LoginView
+from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare
@@ -139,6 +140,8 @@ def _qr(texto):
 @sensitive_post_parameters()
 def seguridad(request):
     usuario = request.user
+    if not (settings.SEGUNDO_PASO_DISPONIBLE or usuario.segundo_activo):
+        raise Http404  # apagada: como si no existiera (quien ya la activó puede seguir administrándola)
     obligatorio = frenos.exige_segundo_paso(usuario)
     form = ClaveForm(request=request)
     contexto = {}

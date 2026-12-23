@@ -96,7 +96,6 @@ form.tarjeta fieldset label { font-weight: var(--peso-normal); display: flex; ga
 :root[data-contraste="alto"] a { text-decoration: underline; }
 :root[data-simple] .no-simple { display: none !important; }
 :root[data-simple] .boton { min-height: 3.5rem; font-size: var(--t-lg); }
-@media (max-width: 48rem) { .riel { overflow-x: auto; } .riel-item { min-width: 4.5rem; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 input[type=color] { display: block; width: 5rem; height: 2.75rem; padding: var(--e-1); margin: var(--e-1) 0 var(--e-3); cursor: pointer; }
 .nota { padding: var(--e-3) var(--e-4); border-radius: var(--r-md); margin-bottom: var(--e-3); background: var(--ok-fondo); color: var(--ok); overflow-wrap: anywhere; }
@@ -178,3 +177,22 @@ fieldset.marca legend + * { clear: both; }
 #form-asistente label { font-weight: var(--peso-fuerte); }
 #form-asistente .casilla { font-weight: var(--peso-normal); }
 .sugerencia { text-align: left; }
+.info { padding: var(--e-3) var(--e-4); border-radius: var(--r-md); margin-bottom: var(--e-3); background: var(--principal-suave); color: var(--texto); border: 1px solid var(--acento); overflow-wrap: anywhere; }
+
+/* ---------- Menú: pocas secciones en el celular, el resto en «Más» ---------- */
+summary.riel-item { list-style: none; }
+summary.riel-item::-webkit-details-marker { display: none; }
+.riel-mas { display: none; }
+.hoja { display: grid; }
+@media (max-width: 48rem) {
+  .riel { overflow: visible; justify-content: space-around; }
+  .riel .riel-item { flex: 1 1 0; min-width: 0; padding-inline: 0; }
+  .riel > .fuera-de-barra { display: none; }
+  .riel-mas { display: block; flex: 1 1 0; min-width: 0; }
+  .riel-mas > summary { width: 100%; }
+  .riel-mas > summary[aria-current], .riel-mas[open] > summary { background: var(--riel-activo); color: var(--riel-texto-activo); }
+  .hoja { position: fixed; left: var(--e-3); right: var(--e-3); bottom: calc(5.5rem + var(--e-3) + env(safe-area-inset-bottom));
+          grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-1); padding: var(--e-2); border-radius: var(--r-lg);
+          background: var(--riel-fondo); color: var(--riel-texto); box-shadow: var(--sombra-3); z-index: 40; }
+  .hoja .riel-item { padding: var(--e-3) var(--e-1); }
+}

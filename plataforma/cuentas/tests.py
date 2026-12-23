@@ -22,7 +22,11 @@ def con_segundo_paso(usuario):
     return secreto, codigos
 
 
+ENCENDIDO = override_settings(SEGUNDO_PASO_DISPONIBLE=True)
+
+
 @HASH
+@ENCENDIDO
 class SegundoPaso(TestCase):
     def test_codigo_de_la_aplicacion_entra_una_sola_vez(self):
         usuario = cuenta("familia")
@@ -71,6 +75,7 @@ class SegundoPaso(TestCase):
 
 
 @HASH
+@ENCENDIDO
 class Obligatorio(TestCase):
     def test_direccion_sin_segundo_paso_solo_ve_seguridad(self):
         cuenta("direccion")
@@ -109,3 +114,20 @@ class Obligatorio(TestCase):
         self.client.force_login(usuario)
         self.client.post("/seguridad/", {"accion": "quitar", "clave": CLAVE})
         self.assertFalse(Usuario.objects.get(pk=usuario.pk).segundo_activo)
+
+
+@HASH
+class Apagado(TestCase):
+    """Por defecto la verificación en dos pasos no se ofrece ni se exige."""
+
+    def test_direccion_entra_sin_activarla_y_no_hay_pantalla_ni_boton(self):
+        cuenta("direccion")
+        self.client.login(username="ana", password=CLAVE)
+        self.assertEqual(self.client.get("/seguridad/").status_code, 404)
+        self.assertNotContains(self.client.get("/"), "Seguridad</a>")
+
+    def test_quien_ya_la_tenia_sigue_protegido_y_puede_administrarla(self):
+        usuario = cuenta("familia")
+        con_segundo_paso(usuario)
+        r = self.client.post("/ingresar/", {"username": "ana", "password": CLAVE})
+        self.assertRedirects(r, "/ingresar/codigo/", fetch_redirect_response=False)

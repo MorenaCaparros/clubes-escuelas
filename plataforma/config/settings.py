@@ -88,6 +88,9 @@ if os.environ.get("PLAT_DB_NAME"):
         "OPTIONS": ({"sslmode": "require", "prepare_threshold": None}
                     if os.environ.get("PLAT_DB_SSL") == "1" else {}),
         "DISABLE_SERVER_SIDE_CURSORS": os.environ.get("PLAT_DB_SSL") == "1",
+        # Reusar la conexión: abrir una nueva en cada pedido es lo más lento con una base remota.
+        "CONN_MAX_AGE": int(os.environ.get("PLAT_DB_CONN_MAX_AGE", "300")),
+        "CONN_HEALTH_CHECKS": True,
     }}
 else:
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
@@ -142,7 +145,10 @@ VAPID_PUBLICA = os.environ.get("PLAT_VAPID_PUBLICA", "")
 VAPID_PRIVADA = os.environ.get("PLAT_VAPID_PRIVADA", "")
 VAPID_CONTACTO = os.environ.get("PLAT_VAPID_CONTACTO", "mailto:soporte@example.com")
 
-# Dirección y administración tienen que activar la verificación en dos pasos para seguir.
+# La verificación en dos pasos está construida pero apagada hasta que sea cómoda de usar: no se ofrece ni se exige.
+# Para encenderla: PLAT_SEGUNDO_PASO=1. Quien ya la tenga activada sigue con su código al ingresar.
+SEGUNDO_PASO_DISPONIBLE = os.environ.get("PLAT_SEGUNDO_PASO", "0") == "1"
+# Con ella encendida, dirección y administración tienen que activarla para seguir.
 DOBLE_FACTOR_OBLIGATORIO = os.environ.get("PLAT_DOBLE_FACTOR_OBLIGATORIO", "1") == "1"
 
 # Comprobantes y certificados: tras el plazo de cada institución dejan de verse, pero se
