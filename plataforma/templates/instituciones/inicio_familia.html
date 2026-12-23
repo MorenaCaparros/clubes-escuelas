@@ -22,9 +22,9 @@
   {% endfor %}</ul>
 </section>
 {% endif %}
-{% if mios %}
-<section class="tarjeta" aria-labelledby="t-mios"><h2 id="t-mios">{% if mios|length > 1 %}Elegí a quién ver{% else %}Mi ficha{% endif %}</h2>
-  <div class="chicos">{% for p in mios %}<a class="chico" href="{% url 'persona' p.pk %}"><span class="inicial" aria-hidden="true">{{ p.nombre|slice:":1" }}</span>{{ p.nombre }}</a>{% endfor %}</div>
+{% if chicos %}
+<section class="tarjeta" aria-labelledby="t-mios"><h2 id="t-mios">{% if chicos|length > 1 %}Elegí a quién ver{% else %}Mi ficha{% endif %}</h2>
+  <div class="chicos">{% for p in chicos %}<a class="chico" href="{% url 'persona' p.pk %}"><span class="inicial" aria-hidden="true">{{ p.nombre|slice:":1" }}</span>{{ p.nombre }}</a>{% endfor %}</div>
 </section>
 {% endif %}
 {% if otros %}

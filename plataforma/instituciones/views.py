@@ -51,6 +51,7 @@ def _inicio_de_familia(request, contexto):
         return [(t, p, i) for m, t, p, i in lista if m in modulos and not (m == "cuotas" and rol == "adolescente")]
 
     contexto["accesos"], contexto["otros"] = visibles(ACCESOS), visibles(OTROS)
+    contexto["chicos"] = list(contexto["mios"].filter(es_integrante=True)) or list(contexto["mios"])
     if "tareas" in modulos:
         contexto["proximos"] = de_la_familia(list(contexto["mios"].filter(es_integrante=True)), hoy,
                                              request.institucion.dias_pendientes)
